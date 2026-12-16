@@ -265,6 +265,77 @@ export const azureIconPack: IconifyJSON = {
         '<polygon fill="#ffffff" points="32,15 36,19 32,23 28,19"/>' +
         '<path stroke="#ffffff" stroke-width="2" fill="none" d="M18 32c4 2.5 9 3.5 14 3.5s10-1 14-3.5M18 40c4 2.5 9 3.5 14 3.5s10-1 14-3.5"/>',
     },
+
+    // Azure Cosmos DB: orbiting planet
+    'cosmos-db': {
+      body:
+        '<circle cx="32" cy="32" r="13" fill="#0078d4"/>' +
+        '<circle cx="32" cy="32" r="9" fill="#50e6ff"/>' +
+        '<ellipse cx="32" cy="32" rx="22" ry="8" transform="rotate(-25 32 32)" fill="none" stroke="#32bedd" stroke-width="3"/>' +
+        '<circle cx="48" cy="23" r="3" fill="#ffd84d"/>',
+    },
+
+    // Azure Event Hubs: streaming event lanes
+    'event-hubs': {
+      body:
+        '<rect x="12" y="14" width="40" height="36" rx="5" fill="#0078d4"/>' +
+        '<rect x="18" y="21" width="16" height="4.5" rx="2" fill="#50e6ff"/>' +
+        '<rect x="24" y="29.5" width="22" height="4.5" rx="2" fill="#ffffff"/>' +
+        '<rect x="18" y="38" width="18" height="4.5" rx="2" fill="#9cebff"/>',
+    },
+
+    // Azure Logic Apps: workflow connector nodes
+    'logic-apps': {
+      body:
+        '<rect x="25" y="12" width="14" height="12" rx="3" fill="#50e6ff"/>' +
+        '<path stroke="#0078d4" stroke-width="3" fill="none" d="M32 24v8M19 32h26M19 32v8M45 32v8"/>' +
+        '<rect x="12" y="40" width="14" height="12" rx="3" fill="#0078d4"/>' +
+        '<rect x="38" y="40" width="14" height="12" rx="3" fill="#32bedd"/>',
+    },
+
+    // Azure Data Factory: pipeline factory silhouette
+    'data-factory': {
+      body:
+        '<path fill="#0078d4" d="M12 48V24l12 8V24l12 8V16h16v32z"/>' +
+        '<rect x="40" y="24" width="6" height="6" rx="1" fill="#50e6ff"/>' +
+        '<rect x="40" y="34" width="6" height="6" rx="1" fill="#9cebff"/>',
+    },
+
+    // Azure Synapse Analytics: hexagonal analytics prism
+    synapse: {
+      body:
+        '<polygon fill="#0078d4" points="32,10 50,21 50,43 32,54 14,43 14,21"/>' +
+        '<polygon fill="#50e6ff" points="32,18 44,25 32,32 20,25"/>' +
+        '<polygon fill="#32bedd" points="20,25 32,32 32,46 20,39"/>',
+    },
+
+    // Azure OpenAI Service: hexagonal neural knot
+    openai: {
+      body:
+        '<circle cx="32" cy="32" r="20" fill="#0078d4"/>' +
+        '<circle cx="32" cy="21" r="4" fill="#50e6ff"/>' +
+        '<circle cx="42" cy="37" r="4" fill="#50e6ff"/>' +
+        '<circle cx="22" cy="37" r="4" fill="#50e6ff"/>' +
+        '<path stroke="#ffffff" stroke-width="2.5" fill="none" d="M32 21l10 16H22z"/>',
+    },
+
+    // Azure CDN: global edge delivery
+    cdn: {
+      body:
+        '<circle cx="32" cy="32" r="19" fill="#0078d4"/>' +
+        '<ellipse cx="32" cy="32" rx="8" ry="19" fill="none" stroke="#50e6ff" stroke-width="2"/>' +
+        '<path stroke="#50e6ff" stroke-width="2" fill="none" d="M13 32h38M16 23h32M16 41h32"/>' +
+        '<circle cx="46" cy="20" r="4" fill="#ffd84d"/>',
+    },
+
+    // Azure Container Instances: stacked container cube
+    'container-instances': {
+      body:
+        '<rect x="14" y="14" width="36" height="36" rx="6" fill="#0078d4"/>' +
+        '<rect x="20" y="21" width="24" height="6" rx="2" fill="#50e6ff"/>' +
+        '<rect x="20" y="30" width="24" height="6" rx="2" fill="#9cebff"/>' +
+        '<rect x="20" y="39" width="24" height="5" rx="2" fill="#ffffff"/>',
+    },
   },
   aliases: {
     subscriptions: { parent: 'subscription' },
@@ -299,7 +370,7 @@ export const azureIconPack: IconifyJSON = {
     nsg: { parent: 'firewall' },
     'virtual-machine': { parent: 'vm' },
     'virtual-machines': { parent: 'vm' },
-    'event-hubs': { parent: 'service-bus' },
+    'event-hub': { parent: 'event-hubs' },
     'cache-redis': { parent: 'redis' },
   },
 };

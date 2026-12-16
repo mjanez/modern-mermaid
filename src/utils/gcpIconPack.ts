@@ -148,6 +148,58 @@ export const gcpIconPack: IconifyJSON = {
         '<circle cx="46" cy="18" r="5.5" fill="#4285f4"/>' +
         '<circle cx="46" cy="46" r="5.5" fill="#4285f4"/>',
     },
+
+    // Google Cloud CDN: edge cache nodes
+    'cloud-cdn': {
+      body:
+        '<circle cx="32" cy="32" r="18" fill="#4285f4"/>' +
+        '<circle cx="32" cy="32" r="8" fill="#ffffff"/>' +
+        '<circle cx="32" cy="14" r="4" fill="#669df6"/>' +
+        '<circle cx="48" cy="41" r="4" fill="#669df6"/>' +
+        '<circle cx="16" cy="41" r="4" fill="#669df6"/>',
+    },
+
+    // Google Cloud Artifact Registry: layered package cube
+    'artifact-registry': {
+      body:
+        '<polygon fill="#669df6" points="32,11 50,21 32,31 14,21"/>' +
+        '<polygon fill="#4285f4" points="14,21 32,31 32,52 14,42"/>' +
+        '<polygon fill="#1a73e8" points="50,21 32,31 32,52 50,42"/>' +
+        '<circle cx="32" cy="21" r="4" fill="#ffffff"/>',
+    },
+
+    // Google Cloud Memorystore: fast in-memory bars
+    memorystore: {
+      body:
+        '<rect x="13" y="15" width="38" height="34" rx="5" fill="#4285f4"/>' +
+        '<rect x="19" y="21" width="12" height="22" rx="2" fill="#ffffff"/>' +
+        '<rect x="35" y="21" width="10" height="9" rx="2" fill="#aecbfa"/>' +
+        '<rect x="35" y="34" width="10" height="9" rx="2" fill="#669df6"/>',
+    },
+
+    // Google Cloud Spanner: distributed globe database
+    spanner: {
+      body:
+        '<circle cx="32" cy="32" r="19" fill="#1a73e8"/>' +
+        '<ellipse cx="32" cy="32" rx="19" ry="7" fill="none" stroke="#aecbfa" stroke-width="2.5"/>' +
+        '<circle cx="32" cy="32" r="6" fill="#ffffff"/>',
+    },
+
+    // Google Cloud Firestore: stacked document layers
+    firestore: {
+      body:
+        '<polygon fill="#669df6" points="32,12 50,22 32,32 14,22"/>' +
+        '<polygon fill="#4285f4" points="32,23 50,33 32,43 14,33"/>' +
+        '<polygon fill="#1a73e8" points="32,34 50,44 32,54 14,44"/>',
+    },
+
+    // Google Cloud IAM: identity badge
+    iam: {
+      body:
+        '<rect x="13" y="15" width="38" height="34" rx="6" fill="#4285f4"/>' +
+        '<circle cx="32" cy="27" r="6" fill="#ffffff"/>' +
+        '<path fill="#aecbfa" d="M21 43c0-5 5-8 11-8s11 3 11 8z"/>',
+    },
   },
   aliases: {
     gcs: { parent: 'cloud-storage' },

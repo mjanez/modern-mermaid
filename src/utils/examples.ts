@@ -11,6 +11,7 @@ export interface Example {
 }
 
 export const exampleCategories = {
+  architecture: 'architecture',
   flowchart: 'flowchart',
   sequence: 'sequence',
   class: 'class',
@@ -25,6 +26,316 @@ export const exampleCategories = {
 export type ExampleCategory = keyof typeof exampleCategories;
 
 export const examples: Record<ExampleCategory, Example[]> = {
+  architecture: [
+    {
+      id: 'architecture-cloud',
+      name: {
+        'en': 'Cloud Data Platform (Azure & GCP)',
+        'zh-CN': '云数据平台（Azure & GCP）',
+        'zh-TW': '雲端資料平台（Azure & GCP）',
+        'ja': 'クラウドデータ基盤 (Azure & GCP)',
+        'es': 'Plataforma Cloud de Datos (Azure & GCP)',
+        'pt': 'Plataforma Cloud de Dados (Azure & GCP)',
+      },
+      code: {
+        'en': `architecture-beta
+    group tenant(azure:entra-id)[Tenant · Access & CI]
+    group project(azure:subscription)[Project Subscription]
+    group platform(azure:resource-group)[rg-platform] in project
+    group integrations(cloud)[Analytics Integrations]
+
+    service users(internet)[Users]
+    service entra(azure:entra-id)[Entra ID · SSO] in tenant
+    service runner(logos:docker-icon)[Docker Runner] in tenant
+
+    service ingress(azure:application-gateway)[App Gateway · TLS] in platform
+    service app(azure:container-apps)[Container Apps] in platform
+    service pg(azure:postgresql)[PostgreSQL 16] in platform
+    service kv(azure:key-vault)[Key Vault] in platform
+    service acr(azure:container-registry)[Container Registry] in platform
+    service logs(azure:log-analytics)[Log Analytics] in platform
+
+    service fabric(azure:power-bi)[Power BI] in integrations
+    service bigquery(gcp:bigquery)[BigQuery EU] in integrations
+
+    users:B --> T:ingress{group}
+    runner{group}:B --> T:ingress{group}
+    entra{group}:B --> T:app{group}
+
+    ingress:B --> T:app
+    acr:R --> L:app
+    kv:R --> L:app
+    app:R --> L:logs
+    app:B --> T:pg
+
+    app{group}:B --> T:fabric{group}
+    app{group}:B --> T:bigquery{group}`,
+        'zh-CN': `architecture-beta
+    group tenant(azure:entra-id)[租户 · 访问与 CI]
+    group project(azure:subscription)[项目订阅]
+    group platform(azure:resource-group)[rg-platform] in project
+    group integrations(cloud)[数据分析集成]
+
+    service users(internet)[用户]
+    service entra(azure:entra-id)[Entra ID · 单点登录] in tenant
+    service runner(logos:docker-icon)[Docker 构建器] in tenant
+
+    service ingress(azure:application-gateway)[应用网关 · TLS] in platform
+    service app(azure:container-apps)[容器应用] in platform
+    service pg(azure:postgresql)[PostgreSQL 16] in platform
+    service kv(azure:key-vault)[密钥保管库] in platform
+    service acr(azure:container-registry)[容器镜像库] in platform
+    service logs(azure:log-analytics)[日志分析] in platform
+
+    service fabric(azure:power-bi)[Power BI] in integrations
+    service bigquery(gcp:bigquery)[BigQuery EU] in integrations
+
+    users:B --> T:ingress{group}
+    runner{group}:B --> T:ingress{group}
+    entra{group}:B --> T:app{group}
+
+    ingress:B --> T:app
+    acr:R --> L:app
+    kv:R --> L:app
+    app:R --> L:logs
+    app:B --> T:pg
+
+    app{group}:B --> T:fabric{group}
+    app{group}:B --> T:bigquery{group}`,
+        'zh-TW': `architecture-beta
+    group tenant(azure:entra-id)[租戶 · 存取與 CI]
+    group project(azure:subscription)[專案訂閱]
+    group platform(azure:resource-group)[rg-platform] in project
+    group integrations(cloud)[資料分析整合]
+
+    service users(internet)[使用者]
+    service entra(azure:entra-id)[Entra ID · SSO] in tenant
+    service runner(logos:docker-icon)[Docker Runner] in tenant
+
+    service ingress(azure:application-gateway)[應用程式閘道 · TLS] in platform
+    service app(azure:container-apps)[容器應用程式] in platform
+    service pg(azure:postgresql)[PostgreSQL 16] in platform
+    service kv(azure:key-vault)[金鑰保存庫] in platform
+    service acr(azure:container-registry)[容器登錄] in platform
+    service logs(azure:log-analytics)[記錄分析] in platform
+
+    service fabric(azure:power-bi)[Power BI] in integrations
+    service bigquery(gcp:bigquery)[BigQuery EU] in integrations
+
+    users:B --> T:ingress{group}
+    runner{group}:B --> T:ingress{group}
+    entra{group}:B --> T:app{group}
+
+    ingress:B --> T:app
+    acr:R --> L:app
+    kv:R --> L:app
+    app:R --> L:logs
+    app:B --> T:pg
+
+    app{group}:B --> T:fabric{group}
+    app{group}:B --> T:bigquery{group}`,
+        'ja': `architecture-beta
+    group tenant(azure:entra-id)[テナント · 認証とCI]
+    group project(azure:subscription)[プロジェクトサブスクリプション]
+    group platform(azure:resource-group)[rg-platform] in project
+    group integrations(cloud)[分析連携]
+
+    service users(internet)[ユーザー]
+    service entra(azure:entra-id)[Entra ID · SSO] in tenant
+    service runner(logos:docker-icon)[Docker ランナー] in tenant
+
+    service ingress(azure:application-gateway)[App Gateway · TLS] in platform
+    service app(azure:container-apps)[Container Apps] in platform
+    service pg(azure:postgresql)[PostgreSQL 16] in platform
+    service kv(azure:key-vault)[Key Vault] in platform
+    service acr(azure:container-registry)[Container Registry] in platform
+    service logs(azure:log-analytics)[Log Analytics] in platform
+
+    service fabric(azure:power-bi)[Power BI] in integrations
+    service bigquery(gcp:bigquery)[BigQuery EU] in integrations
+
+    users:B --> T:ingress{group}
+    runner{group}:B --> T:ingress{group}
+    entra{group}:B --> T:app{group}
+
+    ingress:B --> T:app
+    acr:R --> L:app
+    kv:R --> L:app
+    app:R --> L:logs
+    app:B --> T:pg
+
+    app{group}:B --> T:fabric{group}
+    app{group}:B --> T:bigquery{group}`,
+        'es': `architecture-beta
+    group tenant(azure:entra-id)[Tenant · acceso y CI]
+    group project(azure:subscription)[Suscripción proyecto]
+    group platform(azure:resource-group)[rg-plataforma] in project
+    group integrations(cloud)[Integraciones analíticas]
+
+    service users(internet)[Usuarios]
+    service entra(azure:entra-id)[Entra ID · SSO] in tenant
+    service runner(logos:docker-icon)[Runner Docker] in tenant
+
+    service ingress(azure:application-gateway)[App Gateway · TLS] in platform
+    service app(azure:container-apps)[Container Apps] in platform
+    service pg(azure:postgresql)[PostgreSQL 16] in platform
+    service kv(azure:key-vault)[Key Vault] in platform
+    service acr(azure:container-registry)[Container Registry] in platform
+    service logs(azure:log-analytics)[Log Analytics] in platform
+
+    service fabric(azure:power-bi)[Power BI] in integrations
+    service bigquery(gcp:bigquery)[BigQuery EU] in integrations
+
+    users:B --> T:ingress{group}
+    runner{group}:B --> T:ingress{group}
+    entra{group}:B --> T:app{group}
+
+    ingress:B --> T:app
+    acr:R --> L:app
+    kv:R --> L:app
+    app:R --> L:logs
+    app:B --> T:pg
+
+    app{group}:B --> T:fabric{group}
+    app{group}:B --> T:bigquery{group}`,
+        'pt': `architecture-beta
+    group tenant(azure:entra-id)[Tenant · acesso e CI]
+    group project(azure:subscription)[Assinatura do projeto]
+    group platform(azure:resource-group)[rg-plataforma] in project
+    group integrations(cloud)[Integrações analíticas]
+
+    service users(internet)[Usuários]
+    service entra(azure:entra-id)[Entra ID · SSO] in tenant
+    service runner(logos:docker-icon)[Runner Docker] in tenant
+
+    service ingress(azure:application-gateway)[App Gateway · TLS] in platform
+    service app(azure:container-apps)[Container Apps] in platform
+    service pg(azure:postgresql)[PostgreSQL 16] in platform
+    service kv(azure:key-vault)[Key Vault] in platform
+    service acr(azure:container-registry)[Container Registry] in platform
+    service logs(azure:log-analytics)[Log Analytics] in platform
+
+    service fabric(azure:power-bi)[Power BI] in integrations
+    service bigquery(gcp:bigquery)[BigQuery EU] in integrations
+
+    users:B --> T:ingress{group}
+    runner{group}:B --> T:ingress{group}
+    entra{group}:B --> T:app{group}
+
+    ingress:B --> T:app
+    acr:R --> L:app
+    kv:R --> L:app
+    app:R --> L:logs
+    app:B --> T:pg
+
+    app{group}:B --> T:fabric{group}
+    app{group}:B --> T:bigquery{group}`,
+      },
+    },
+    {
+      id: 'architecture-microservices',
+      name: {
+        'en': 'Microservices Web Architecture',
+        'zh-CN': '微服务 Web 架构',
+        'zh-TW': '微服務 Web 架構',
+        'ja': 'マイクロサービス Web アーキテクチャ',
+        'es': 'Arquitectura Web de Microservicios',
+        'pt': 'Arquitetura Web de Microsserviços',
+      },
+      code: {
+        'en': `architecture-beta
+    group api(cloud)[Cloud API]
+
+    service client(internet)[Web Client]
+    service gateway(server)[API Gateway] in api
+    service auth(server)[Auth Service] in api
+    service orders(server)[Orders Service] in api
+    service db(database)[Primary DB] in api
+    service storage(disk)[Object Storage] in api
+
+    client:R --> L:gateway
+    gateway:B --> T:auth
+    gateway:R --> L:orders
+    orders:B --> T:db
+    orders:R --> L:storage`,
+        'zh-CN': `architecture-beta
+    group api(cloud)[云端 API]
+
+    service client(internet)[Web 客户端]
+    service gateway(server)[API 网关] in api
+    service auth(server)[认证服务] in api
+    service orders(server)[订单服务] in api
+    service db(database)[主数据库] in api
+    service storage(disk)[对象存储] in api
+
+    client:R --> L:gateway
+    gateway:B --> T:auth
+    gateway:R --> L:orders
+    orders:B --> T:db
+    orders:R --> L:storage`,
+        'zh-TW': `architecture-beta
+    group api(cloud)[雲端 API]
+
+    service client(internet)[Web 用戶端]
+    service gateway(server)[API 閘道] in api
+    service auth(server)[驗證服務] in api
+    service orders(server)[訂單服務] in api
+    service db(database)[主資料庫] in api
+    service storage(disk)[物件儲存] in api
+
+    client:R --> L:gateway
+    gateway:B --> T:auth
+    gateway:R --> L:orders
+    orders:B --> T:db
+    orders:R --> L:storage`,
+        'ja': `architecture-beta
+    group api(cloud)[クラウド API]
+
+    service client(internet)[Web クライアント]
+    service gateway(server)[API ゲートウェイ] in api
+    service auth(server)[認証サービス] in api
+    service orders(server)[注文サービス] in api
+    service db(database)[メイン DB] in api
+    service storage(disk)[オブジェクトストレージ] in api
+
+    client:R --> L:gateway
+    gateway:B --> T:auth
+    gateway:R --> L:orders
+    orders:B --> T:db
+    orders:R --> L:storage`,
+        'es': `architecture-beta
+    group api(cloud)[API en la Nube]
+
+    service client(internet)[Cliente Web]
+    service gateway(server)[API Gateway] in api
+    service auth(server)[Servicio Auth] in api
+    service orders(server)[Servicio Pedidos] in api
+    service db(database)[Base de Datos] in api
+    service storage(disk)[Almacenamiento] in api
+
+    client:R --> L:gateway
+    gateway:B --> T:auth
+    gateway:R --> L:orders
+    orders:B --> T:db
+    orders:R --> L:storage`,
+        'pt': `architecture-beta
+    group api(cloud)[API na Nuvem]
+
+    service client(internet)[Cliente Web]
+    service gateway(server)[API Gateway] in api
+    service auth(server)[Serviço Auth] in api
+    service orders(server)[Serviço Pedidos] in api
+    service db(database)[Banco Principal] in api
+    service storage(disk)[Armazenamento] in api
+
+    client:R --> L:gateway
+    gateway:B --> T:auth
+    gateway:R --> L:orders
+    orders:B --> T:db
+    orders:R --> L:storage`,
+      },
+    },
+  ],
   flowchart: [
     {
       id: 'flowchart-login',
@@ -1440,6 +1751,14 @@ export const examples: Record<ExampleCategory, Example[]> = {
 
 export const getCategoryName = (category: ExampleCategory, lang: Language): string => {
   const names: Record<ExampleCategory, Record<Language, string>> = {
+    architecture: {
+      'en': 'Architecture Diagram',
+      'zh-CN': '架构图',
+      'zh-TW': '架構圖',
+      'ja': 'アーキテクチャ図',
+      'es': 'Diagrama de Arquitectura',
+      'pt': 'Diagrama de Arquitetura',
+    },
     flowchart: {
       'en': 'Flowchart',
       'zh-CN': '流程图',
