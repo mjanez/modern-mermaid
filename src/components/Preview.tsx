@@ -12,6 +12,8 @@ import AnnotationColorPicker from './AnnotationColorPicker';
 import type { Annotation, AnnotationType, Point } from '../types/annotation';
 import { trackEvent } from './GoogleAnalytics';
 import { AnalyticsEvents } from '../hooks/useAnalytics';
+import { mermaidIconsReady } from '../utils/mermaidIcons';
+import { getArchitectureGroupStyles } from '../utils/architectureStyles';
 
 interface PreviewProps {
   code: string;
@@ -1193,6 +1195,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       setLoading(true);
       try {
         setError(null);
+        await mermaidIconsReady;
         // Unique ID for each render
         const id = `mermaid-${Date.now()}`;
         
@@ -1294,6 +1297,10 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
           customStyles += `\n${themeConfig.mermaidConfig.themeCSS}\n`;
         }
         
+        if (/^\s*architecture-beta\b/.test(code)) {
+          customStyles += getArchitectureGroupStyles(themeConfig.mermaidConfig.themeVariables);
+        }
+
         if (actualFont) {
           customStyles += `
   text, .label, .messageText, .noteText, .labelText, .loopText, .taskText, 
