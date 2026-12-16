@@ -32,3 +32,6 @@ dist-ssr
 .env.production.local
 
 .qoder
+
+# Miscellaneous
+demo
