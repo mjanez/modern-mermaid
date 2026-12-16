@@ -14,20 +14,44 @@ import { backgrounds, type BackgroundStyle } from '../utils/backgrounds';
 import { fonts, type FontOption } from '../utils/fonts';
 import type { AnnotationType } from '../types/annotation';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useDarkMode } from '../contexts/DarkModeContext';
 import { X, RefreshCw } from 'lucide-react';
 import { trackEvent } from './GoogleAnalytics';
 import { AnalyticsEvents } from '../hooks/useAnalytics';
 import { findExampleById } from '../utils/examples';
 import { generateShareURL, parseShareURL } from '../utils/compression';
+import type { AppRoute } from '../App';
 
-const Layout: React.FC = () => {
+interface LayoutProps {
+  initialCodeOverride?: string | null;
+  onConsumeCodeOverride?: () => void;
+  onNavigate?: (route: AppRoute) => void;
+}
+
+const DRAFT_STORAGE_KEY = 'modern_mermaid_draft';
+
+const Layout: React.FC<LayoutProps> = ({
+  initialCodeOverride,
+  onConsumeCodeOverride,
+  onNavigate,
+}) => {
   const defaultCode = `graph TD
   A[Start] --> B{Is it working?}
-  B -- Yes --> C[Great!]
+  B -- Yes --> C[Ready]
   B -- No --> D[Debug]`;
   
-  const [code, setCode] = useState<string>(defaultCode);
-  const [currentTheme, setCurrentTheme] = useState<ThemeType>('linearLight');
+  const { isDarkMode } = useDarkMode();
+  const [code, setCode] = useState<string>(() => {
+    if (initialCodeOverride) return initialCodeOverride;
+    try {
+      const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (saved !== null) return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    return defaultCode;
+  });
+  const [currentTheme, setCurrentTheme] = useState<ThemeType>(isDarkMode ? 'linearDark' : 'linearLight');
   const [selectedBackground, setSelectedBackground] = useState<BackgroundStyle>(backgrounds[0]);
   const [selectedFont, setSelectedFont] = useState<FontOption>(fonts[0]);
   const [selectedTool, setSelectedTool] = useState<AnnotationType | 'select' | null>('select');
@@ -57,6 +81,19 @@ const Layout: React.FC = () => {
     
     if (previewRef.current) {
       previewRef.current.exportImage(transparent);
+    }
+  };
+
+  const handleDownloadSvg = () => {
+    trackEvent(AnalyticsEvents.EXPORT_IMAGE, {
+      format: 'svg',
+      transparent: true,
+      theme: currentTheme,
+      has_annotations: annotationCount > 0,
+      annotation_count: annotationCount,
+    });
+    if (previewRef.current) {
+      previewRef.current.exportSvg();
     }
   };
 
@@ -357,6 +394,9 @@ const Layout: React.FC = () => {
       // 没有 URL 参数时也要标记初始加载完成
       setIsInitialLoad(false);
     }
+    if (initialCodeOverride) {
+      onConsumeCodeOverride?.();
+    }
   }, []); // 只在组件挂载时执行一次
 
   // ESC 键退出全屏
@@ -379,42 +419,66 @@ const Layout: React.FC = () => {
     }
   }, [currentTheme, isInitialLoad, customStylesLoaded]);
 
+  // Persist draft code in localStorage (unless loaded from a shared URL)
+  useEffect(() => {
+    if (loadedFromUrl) return;
+    try {
+      localStorage.setItem(DRAFT_STORAGE_KEY, code);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [code, loadedFromUrl]);
+
+  // Sync default light/dark diagram theme when toggling dark mode
+  const prevDarkModeRef = useRef(isDarkMode);
+  useEffect(() => {
+    if (prevDarkModeRef.current === isDarkMode) return;
+    prevDarkModeRef.current = isDarkMode;
+    if (isDarkMode && currentTheme === 'linearLight') {
+      setCurrentTheme('linearDark');
+    } else if (!isDarkMode && currentTheme === 'linearDark') {
+      setCurrentTheme('linearLight');
+    }
+  }, [isDarkMode, currentTheme]);
+
   return (
-    <div className={`h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col font-sans transition-colors duration-200 ${isExtension ? 'extension-popup' : ''}`}>
-      {!isFullscreen && !isExtension && <Header />}
+    <div className={`h-screen overflow-hidden bg-zinc-50 dark:bg-[#111216] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-150 ${isExtension ? 'extension-popup' : ''}`}>
+      {!isFullscreen && !isExtension && <Header currentRoute="editor" onNavigate={onNavigate} />}
       <main 
-        className={`flex-1 flex flex-col md:flex-row overflow-hidden ${isFullscreen ? '' : ''}`}
+        className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0"
+        style={{ '--left-panel-width': `${leftPanelWidth}%` } as React.CSSProperties}
       >
         {/* Left Pane: Editor */}
         {!isFullscreen && (
           <div 
-            className="border-r border-gray-200 dark:border-gray-700 flex flex-col bg-white dark:bg-gray-800 shadow-sm z-10"
-            style={{ width: `${leftPanelWidth}%` }}
+            className="w-full h-[38vh] min-h-[200px] md:h-auto md:w-[var(--left-panel-width)] md:flex-none border-b md:border-b-0 md:border-r border-zinc-950/10 dark:border-white/[0.08] flex flex-col bg-white dark:bg-[#1b1d24] z-10 min-w-0"
           >
-           <div className="flex-shrink-0 p-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 font-semibold text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider flex items-center justify-between">
-             <div className="flex items-center gap-3">
-               <span>{t.editor}</span>
+           <div className="flex-shrink-0 h-12 px-3 sm:px-4 border-b border-zinc-950/10 dark:border-white/[0.08] bg-white dark:bg-[#16171d] flex items-center justify-between gap-2">
+             <div className="flex items-center gap-2 min-w-0">
+               <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{t.editor}</span>
                <ExampleSelector onSelectExample={handleExampleSelect} />
                
-               {/* 清空和刷新按钮 */}
-               <div className="flex items-center gap-2">
+               {/* Refresh & clear buttons */}
+               <div className="flex items-center gap-1">
                  <button
                    onClick={handleRefreshEditor}
-                   className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded transition-colors cursor-pointer"
+                   className="h-8 w-8 inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
                    title={t.refreshEditor}
+                   aria-label={t.refreshEditor}
                  >
-                   <RefreshCw className="w-4 h-4" />
+                   <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
                  </button>
                  <button
                    onClick={handleClearEditor}
-                   className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors cursor-pointer"
+                   className="h-8 w-8 inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
                    title={t.clearEditor}
+                   aria-label={t.clearEditor}
                  >
-                   <X className="w-4 h-4" />
+                   <X className="w-4 h-4" strokeWidth={1.5} />
                  </button>
                </div>
              </div>
-             <span className="text-[10px] bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-gray-400 dark:text-gray-500">{t.editorSubtitle}</span>
+             <span className="hidden sm:inline text-xs font-mono text-zinc-500 dark:text-zinc-400 truncate">{t.editorSubtitle}</span>
            </div>
            <div className="flex-1 overflow-hidden min-h-0">
              <Editor code={code} onChange={handleCodeChange} />
@@ -422,19 +486,19 @@ const Layout: React.FC = () => {
         </div>
         )}
         
-        {/* 可拖动分割线 */}
+        {/* Resizable divider */}
         {!isFullscreen && <ResizableDivider onResize={handleResize} />}
         
         {/* Right Pane: Preview */}
         <div 
-          className="bg-gray-50 dark:bg-gray-900 flex flex-col relative flex-1"
-          style={{ width: isFullscreen ? '100%' : `${100 - leftPanelWidth}%` }}
+          className="bg-zinc-50 dark:bg-[#111216] flex flex-col relative flex-1 min-h-0 min-w-0"
         >
-           <div className="absolute top-4 right-4 z-10 flex items-start gap-2">
+           <div className="absolute top-3 right-3 left-14 md:left-auto md:top-4 md:right-4 z-10 flex items-start justify-end gap-2 pointer-events-none">
               <Toolbar 
                 currentTheme={currentTheme} 
                 onThemeChange={handleThemeChange}
                 onDownload={handleDownload}
+                onDownloadSvg={handleDownloadSvg}
                 onCopy={handleCopy}
                 onShare={handleShare}
                 selectedBackground={selectedBackground.id}
