@@ -3,10 +3,18 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+function normalizeBasePath(rawBase?: string): string {
+  if (!rawBase || rawBase === '/') return '/';
+  const withLeading = rawBase.startsWith('/') ? rawBase : `/${rawBase}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
 export default defineConfig(({ mode }) => {
   const isExtension = mode === 'extension';
+  const base = isExtension ? './' : normalizeBasePath(process.env.VITE_BASE_PATH);
 
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -16,18 +24,19 @@ export default defineConfig(({ mode }) => {
           name: "Modern Mermaid",
           short_name: "Mermaid",
           description: "A modern, beautiful Mermaid.js editor with custom themes and high-quality export.",
-          start_url: "/",
+          start_url: base,
+          scope: base,
           display: "standalone",
           background_color: "#ffffff",
           theme_color: "#1e1e1e",
           icons: [
             {
-              src: "/icon-192.png",
+              src: `${base}icon-192.png`,
               sizes: "192x192",
               type: "image/png",
             },
             {
-              src: "/icon-512.png",
+              src: `${base}icon-512.png`,
               sizes: "512x512",
               type: "image/png",
             },
