@@ -4,16 +4,16 @@
   
   <!-- Main Page -->
   <url>
-    <loc>https://modern-mermaid.live/</loc>
+    <loc>https://modern-mermaid.mjanez.dev/</loc>
     <lastmod>2025-11-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://modern-mermaid.live/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://modern-mermaid.live/?lang=zh-CN"/>
-    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://modern-mermaid.live/?lang=zh-TW"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://modern-mermaid.live/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://modern-mermaid.live/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://modern-mermaid.live/?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://modern-mermaid.mjanez.dev/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://modern-mermaid.mjanez.dev/?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://modern-mermaid.mjanez.dev/?lang=zh-TW"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://modern-mermaid.mjanez.dev/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://modern-mermaid.mjanez.dev/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://modern-mermaid.mjanez.dev/?lang=pt"/>
   </url>
 
 </urlset>

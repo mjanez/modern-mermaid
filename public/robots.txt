@@ -7,7 +7,7 @@ Allow: /
 # Disallow: /admin/
 
 # Sitemap
-Sitemap: https://modern-mermaid.live/sitemap.xml
+Sitemap: https://modern-mermaid.mjanez.dev/sitemap.xml
 
 # Crawl-delay (optional, adjust as needed)
 Crawl-delay: 1

@@ -5,7 +5,7 @@
 ![Modern Mermaid Banner](docs/images/banner.svg)
 <!-- 👆 请在此处添加项目横幅截图 -->
 
-[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://mjanez.github.io/modern_mermaid/)
+[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://modern-mermaid.mjanez.dev/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
 [![Mermaid](https://img.shields.io/badge/Mermaid-11.12-ff3670?logo=mermaid)](https://mermaid.js.org/)
@@ -22,7 +22,7 @@
 
 ---
 
-Live Experience: [https://modern-mermaid.live/](https://modern-mermaid.live/)
+Live Experience: [https://modern-mermaid.mjanez.dev/](https://modern-mermaid.mjanez.dev/)
 
 <img src="docs/images/screenshot-merphis.png" width="100%" alt="merphis"/>
 
@@ -94,14 +94,14 @@ Live Experience: [https://modern-mermaid.live/](https://modern-mermaid.live/)
 
 <table>
   <tr>
-    <td width="33%"><a href="https://modern-mermaid.live/?c=OYJwhgDgFgBAKgEQFA1TAggbQBIFMA2%2BA9gLoprowC0VAfDAEKYCyRAJriAHZlqPV0YAYRacAtmACWbEkA&theme=brutalist&bg=default&font=default" target="_blank"><img src="docs/images/screenshot-brutalist.png" alt="brutalist"/></a><br/><b>Brutalist</b></td>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=cyberpunk&example=sequence-payment"><img src="docs/images/screenshot-cyberpunk.png" alt="cyberpunk"/></a><br/><b>Cyberpunk</b></td>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=ghibli&example=pie-market"><img src="docs/images/screenshot-ghibli.png" alt="ghibli"/></a><br/><b>Ghibli</b></td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?c=OYJwhgDgFgBAKgEQFA1TAggbQBIFMA2%2BA9gLoprowC0VAfDAEKYCyRAJriAHZlqPV0YAYRacAtmACWbEkA&theme=brutalist&bg=default&font=default" target="_blank"><img src="docs/images/screenshot-brutalist.png" alt="brutalist"/></a><br/><b>Brutalist</b></td>
+    <td width="33%"><a target="_blank" href="https://modern-mermaid.mjanez.dev/?theme=cyberpunk&example=sequence-payment"><img src="docs/images/screenshot-cyberpunk.png" alt="cyberpunk"/></a><br/><b>Cyberpunk</b></td>
+    <td width="33%"><a target="_blank" href="https://modern-mermaid.mjanez.dev/?theme=ghibli&example=pie-market"><img src="docs/images/screenshot-ghibli.png" alt="ghibli"/></a><br/><b>Ghibli</b></td>
   </tr>
   <tr>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=memphis&example=flowchart-simple"><img src="docs/images/screenshot-merphis.png" alt="merphis"/></a><br/><b>Merphis</b></td>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=spotless&example=flowchart-simple"><img src="docs/images/screenshot-spotless.png" alt="spotless"/></a><br/><b>Spotless</b></td>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=handDrawn&example=pie-market"><img src="docs/images/screenshot-handdrawn.png" alt="handdrawn"/></a><br/><b>HandDrawn</b></td>
+    <td><a target="_blank" href="https://modern-mermaid.mjanez.dev/?theme=memphis&example=flowchart-simple"><img src="docs/images/screenshot-merphis.png" alt="merphis"/></a><br/><b>Merphis</b></td>
+    <td><a target="_blank" href="https://modern-mermaid.mjanez.dev/?theme=spotless&example=flowchart-simple"><img src="docs/images/screenshot-spotless.png" alt="spotless"/></a><br/><b>Spotless</b></td>
+    <td><a target="_blank" href="https://modern-mermaid.mjanez.dev/?theme=handDrawn&example=pie-market"><img src="docs/images/screenshot-handdrawn.png" alt="handdrawn"/></a><br/><b>HandDrawn</b></td>
   </tr>
 </table>
 
@@ -274,7 +274,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Contact & Support
 
-- 🌐 **Website**: [mjanez.github.io/modern_mermaid](https://mjanez.github.io/modern_mermaid/)
+- 🌐 **Website**: [modern-mermaid.mjanez.dev](https://modern-mermaid.mjanez.dev/)
 - 🐛 **Issues**: [GitHub Issues](https://github.com/mjanez/modern_mermaid/issues)
 
 ---
