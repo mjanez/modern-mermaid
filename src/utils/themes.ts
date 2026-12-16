@@ -1,6 +1,6 @@
 import type { MermaidConfig } from 'mermaid';
 
-export type ThemeType = 'linearLight' | 'linearDark' | 'notion' | 'ghibli' | 'spotless' | 'brutalist' | 'glassmorphism' | 'memphis' | 'softPop' | 'cyberpunk' | 'monochrome' | 'darkMinimal' | 'wireframe' | 'handDrawn' | 'grafana' | 'noir' | 'material' | 'aurora' | 'win95' | 'doodle' | 'organic' | 'hightech' | 'kawaii' | 'geometricCollage';
+export type ThemeType = 'linearLight' | 'linearDark' | 'tokyoNight' | 'catppuccin' | 'nord' | 'warmPaper' | 'notion' | 'ghibli' | 'spotless' | 'brutalist' | 'glassmorphism' | 'memphis' | 'softPop' | 'cyberpunk' | 'monochrome' | 'darkMinimal' | 'wireframe' | 'handDrawn' | 'grafana' | 'noir' | 'material' | 'aurora' | 'win95' | 'doodle' | 'organic' | 'hightech' | 'kawaii' | 'geometricCollage';
 
 export interface ThemeConfig {
   name: string;
@@ -62,27 +62,33 @@ export const themes: Record<ThemeType, ThemeConfig> = {
   linearDark: {
     name: 'Linear Dark',
       annotationColors: {
-          primary: '#c7c7c7', // Indigo 400
-          secondary: '#c9c9c9', // Indigo 300
-          text: '#d4d4d4', // Indigo 100
+          primary: '#a5b4fc', // Indigo 300
+          secondary: '#818cf8', // Indigo 400
+          text: '#e2e8f0', // Slate 200
       },
     mermaidConfig: {
       theme: 'base',
       themeVariables: {
         darkMode: true,
-        background: '#09090b', // Zinc 950
-        primaryColor: '#18181b', // Zinc 900
-        primaryTextColor: '#f4f4f5', // Zinc 100
-        primaryBorderColor: '#27272a', // Zinc 800
-        lineColor: '#52525b', // Zinc 600
-        secondaryColor: '#27272a',
-        tertiaryColor: '#27272a',
+        background: '#111216',
+        primaryColor: '#1b1d24',
+        primaryTextColor: '#eceef4',
+        primaryBorderColor: '#363b4e',
+        lineColor: '#78829e',
+        secondaryColor: '#21232c',
+        tertiaryColor: '#16171d',
+        clusterBkg: '#16171d',
+        clusterBorder: '#2f3447',
+        edgeLabelBackground: '#16171d',
         fontFamily: '"Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
         fontSize: '14px',
       },
       themeCSS: `
         .node rect, .node circle, .node polygon, .node path { stroke-width: 1.5px; }
         .edgePath .path { stroke-width: 1.5px; }
+        .cluster rect { stroke-dasharray: 4 4; stroke: #2f3447; fill: #16171d; }
+        .edgeLabel .labelBkg, .edgeLabel rect { fill: #16171d !important; background-color: #16171d !important; }
+        .edgeLabel span, .edgeLabel p { color: #c0caf5 !important; }
         
         /* XYChart styles - Elegant dark theme palette */
         .line-plot-0 path { stroke: #7B9BAE !important; stroke-width: 3px !important; } /* Cool steel blue */
@@ -91,17 +97,17 @@ export const themes: Record<ThemeType, ThemeConfig> = {
         .bar-plot-0 rect { fill: rgba(123, 155, 174, 0.3) !important; stroke: #7B9BAE !important; stroke-width: 1.5px !important; }
         .bar-plot-1 rect { fill: rgba(142, 175, 168, 0.3) !important; stroke: #8EAFA8 !important; stroke-width: 1.5px !important; }
         .bar-plot-2 rect { fill: rgba(212, 165, 165, 0.3) !important; stroke: #D4A5A5 !important; stroke-width: 1.5px !important; }
-        .chart-title text { fill: #f4f4f5 !important; font-weight: 600 !important; font-size: 20px !important; }
-        .left-axis .label text, .bottom-axis .label text { fill: #d4d4d8 !important; font-size: 14px !important; }
-        .left-axis .title text { fill: #a1a1aa !important; font-size: 16px !important; }
-        .bottom-axis .title text { fill: #a1a1aa !important; font-size: 16px !important; }
+        .chart-title text { fill: #f1f5f9 !important; font-weight: 600 !important; font-size: 20px !important; }
+        .left-axis .label text, .bottom-axis .label text { fill: #cbd5e1 !important; font-size: 14px !important; }
+        .left-axis .title text { fill: #94a3b8 !important; font-size: 16px !important; }
+        .bottom-axis .title text { fill: #94a3b8 !important; font-size: 16px !important; }
       `
     },
-    bgClass: 'bg-[#09090b]',
+    bgClass: 'bg-[#111216]',
     bgStyle: {
-      backgroundColor: '#09090b',
-        backgroundImage: 'radial-gradient(#27272a 1px, transparent 1px)',
-        backgroundSize: '20px 20px'
+      backgroundColor: '#111216',
+      backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px)',
+      backgroundSize: '20px 20px'
     }
   },
   notion: {
@@ -8470,5 +8476,158 @@ export const themes: Record<ThemeType, ThemeConfig> = {
       backgroundSize: '40px 40px, 40px 40px',
       position: 'relative' as const,
     }
-  },  
+  },
+  tokyoNight: {
+    name: 'Tokyo Night',
+    annotationColors: {
+      primary: '#7aa2f7',
+      secondary: '#bb9af7',
+      text: '#c0caf5',
+    },
+    mermaidConfig: {
+      theme: 'base',
+      themeVariables: {
+        darkMode: true,
+        background: '#1a1b26',
+        primaryColor: '#24283b',
+        primaryTextColor: '#c0caf5',
+        primaryBorderColor: '#414868',
+        lineColor: '#7aa2f7',
+        secondaryColor: '#1f2335',
+        tertiaryColor: '#292e42',
+        clusterBkg: '#16161e',
+        clusterBorder: '#3b4261',
+        edgeLabelBackground: '#1f2335',
+        fontFamily: '"Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontSize: '14px',
+      },
+      themeCSS: `
+        .node rect, .node circle, .node polygon, .node path { stroke-width: 1.5px; }
+        .edgePath .path { stroke-width: 1.75px; }
+        .cluster rect { stroke-dasharray: 4 4; stroke: #3b4261; fill: #16161e; }
+        .edgeLabel .labelBkg, .edgeLabel rect { fill: #1f2335 !important; background-color: #1f2335 !important; }
+        .edgeLabel span, .edgeLabel p { color: #c0caf5 !important; }
+      `,
+    },
+    bgClass: 'bg-[#1a1b26]',
+    bgStyle: {
+      backgroundColor: '#1a1b26',
+      backgroundImage: 'radial-gradient(rgba(122, 162, 247, 0.14) 1px, transparent 1px)',
+      backgroundSize: '20px 20px',
+    },
+  },
+  catppuccin: {
+    name: 'Catppuccin Mocha',
+    annotationColors: {
+      primary: '#89b4fa',
+      secondary: '#cba6f7',
+      text: '#cdd6f4',
+    },
+    mermaidConfig: {
+      theme: 'base',
+      themeVariables: {
+        darkMode: true,
+        background: '#1e1e2e',
+        primaryColor: '#313244',
+        primaryTextColor: '#cdd6f4',
+        primaryBorderColor: '#585b70',
+        lineColor: '#94e2d5',
+        secondaryColor: '#252538',
+        tertiaryColor: '#45475a',
+        clusterBkg: '#181825',
+        clusterBorder: '#45475a',
+        edgeLabelBackground: '#252538',
+        fontFamily: '"Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontSize: '14px',
+      },
+      themeCSS: `
+        .node rect, .node circle, .node polygon, .node path { stroke-width: 1.5px; }
+        .edgePath .path { stroke-width: 1.75px; }
+        .cluster rect { stroke-dasharray: 4 4; stroke: #45475a; fill: #181825; }
+        .edgeLabel .labelBkg, .edgeLabel rect { fill: #252538 !important; background-color: #252538 !important; }
+        .edgeLabel span, .edgeLabel p { color: #cdd6f4 !important; }
+      `,
+    },
+    bgClass: 'bg-[#1e1e2e]',
+    bgStyle: {
+      backgroundColor: '#1e1e2e',
+      backgroundImage: 'radial-gradient(rgba(205, 214, 244, 0.1) 1px, transparent 1px)',
+      backgroundSize: '20px 20px',
+    },
+  },
+  nord: {
+    name: 'Nord',
+    annotationColors: {
+      primary: '#88c0d0',
+      secondary: '#81a1c1',
+      text: '#eceff4',
+    },
+    mermaidConfig: {
+      theme: 'base',
+      themeVariables: {
+        darkMode: true,
+        background: '#2e3440',
+        primaryColor: '#3b4252',
+        primaryTextColor: '#eceff4',
+        primaryBorderColor: '#4c566a',
+        lineColor: '#88c0d0',
+        secondaryColor: '#353b49',
+        tertiaryColor: '#434c5e',
+        clusterBkg: '#272c36',
+        clusterBorder: '#4c566a',
+        edgeLabelBackground: '#353b49',
+        fontFamily: '"Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontSize: '14px',
+      },
+      themeCSS: `
+        .node rect, .node circle, .node polygon, .node path { stroke-width: 1.5px; }
+        .edgePath .path { stroke-width: 1.75px; }
+        .cluster rect { stroke-dasharray: 4 4; stroke: #4c566a; fill: #272c36; }
+        .edgeLabel .labelBkg, .edgeLabel rect { fill: #353b49 !important; background-color: #353b49 !important; }
+        .edgeLabel span, .edgeLabel p { color: #eceff4 !important; }
+      `,
+    },
+    bgClass: 'bg-[#2e3440]',
+    bgStyle: {
+      backgroundColor: '#2e3440',
+      backgroundImage: 'radial-gradient(rgba(136, 192, 208, 0.14) 1px, transparent 1px)',
+      backgroundSize: '20px 20px',
+    },
+  },
+  warmPaper: {
+    name: 'Warm Paper',
+    annotationColors: {
+      primary: '#b45309',
+      secondary: '#0f766e',
+      text: '#2c2825',
+    },
+    mermaidConfig: {
+      theme: 'base',
+      themeVariables: {
+        background: '#faf7f2',
+        primaryColor: '#ffffff',
+        primaryTextColor: '#2c2825',
+        primaryBorderColor: '#dfd7ca',
+        lineColor: '#78716c',
+        secondaryColor: '#f5efe6',
+        tertiaryColor: '#efe7da',
+        clusterBkg: '#f5efe6',
+        clusterBorder: '#d6cdc0',
+        edgeLabelBackground: '#faf7f2',
+        fontFamily: '"Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontSize: '14px',
+      },
+      themeCSS: `
+        .node rect, .node circle, .node polygon, .node path { stroke-width: 1.5px; }
+        .edgePath .path { stroke-width: 1.5px; }
+        .cluster rect { stroke-dasharray: 4 4; stroke: #d6cdc0; fill: #f5efe6; }
+      `,
+    },
+    bgClass: 'bg-[#faf7f2]',
+    bgStyle: {
+      backgroundColor: '#faf7f2',
+      backgroundImage: 'radial-gradient(#dfd7ca 1px, transparent 1px)',
+      backgroundSize: '20px 20px',
+    },
+  },
 };

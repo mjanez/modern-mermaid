@@ -9,10 +9,8 @@ const UserNotice: React.FC = () => {
   const { t } = useLanguage();
 
   useEffect(() => {
-    // 检查用户是否已经同意
     const hasConsented = localStorage.getItem(COOKIE_CONSENT_KEY);
     if (!hasConsented) {
-      // 延迟显示，让页面先加载完成
       const timer = setTimeout(() => {
         setIsVisible(true);
       }, 1000);
@@ -32,55 +30,42 @@ const UserNotice: React.FC = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] pointer-events-none">
-      {/* 半透明背景 */}
-      <div className="absolute inset-0 bg-black/20 dark:bg-black/40 backdrop-blur-sm pointer-events-auto" />
-      
-      {/* Cookie 同意框 */}
-      <div className="absolute bottom-0 left-0 right-0 pointer-events-auto animate-slide-up">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 p-6">
-            <div className="flex items-start gap-4">
-              {/* Cookie 图标 */}
-              <div className="flex-shrink-0 mt-1">
-                <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-                  <Cookie className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                </div>
-              </div>
+    <div className="fixed bottom-4 right-4 z-[9999] max-w-sm w-[calc(100%-2rem)] animate-slide-up">
+      <div className="bg-white dark:bg-[#21232c] rounded-xl border border-zinc-950/10 dark:border-white/[0.09] shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] p-4">
+        <div className="flex items-start gap-3">
+          <div className="flex-shrink-0 mt-0.5 text-zinc-500 dark:text-zinc-400">
+            <Cookie className="w-4 h-4" strokeWidth={1.5} />
+          </div>
 
-              {/* 内容 */}
-              <div className="flex-1 min-w-0">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                  {t.cookieTitle}
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                  {t.cookieMessage}
-                </p>
-
-                {/* 按钮组 */}
-                <div className="flex flex-wrap gap-3 mt-4">
-                  <button
-                    onClick={handleAccept}
-                    className="px-6 py-2.5 bg-indigo-600 dark:bg-indigo-500 hover:bg-indigo-700 dark:hover:bg-indigo-600 text-white text-sm font-medium rounded-lg shadow-sm transition-all cursor-pointer"
-                  >
-                    {t.cookieAccept}
-                  </button>
-                  <button
-                    onClick={handleDecline}
-                    className="px-6 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg transition-all cursor-pointer"
-                  >
-                    {t.cookieDecline}
-                  </button>
-                </div>
-              </div>
-
-              {/* 关闭按钮 */}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                {t.cookieTitle}
+              </h3>
               <button
                 onClick={handleDecline}
-                className="flex-shrink-0 p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors cursor-pointer"
+                className="h-6 w-6 inline-flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-[#232325] transition-colors duration-150 cursor-pointer"
                 aria-label="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-1">
+              {t.cookieMessage}
+            </p>
+
+            <div className="flex items-center gap-2 mt-3">
+              <button
+                onClick={handleAccept}
+                className="h-8 px-3 bg-indigo-600 dark:bg-indigo-500 hover:bg-indigo-700 dark:hover:bg-indigo-600 text-white text-xs font-medium rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
+              >
+                {t.cookieAccept}
+              </button>
+              <button
+                onClick={handleDecline}
+                className="h-8 px-3 bg-zinc-100 dark:bg-[#232325] hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-300 text-xs font-medium rounded-lg border border-zinc-950/10 dark:border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
+              >
+                {t.cookieDecline}
               </button>
             </div>
           </div>
@@ -91,4 +76,3 @@ const UserNotice: React.FC = () => {
 };
 
 export default UserNotice;
-

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Palette } from 'lucide-react';
+import { Palette, Check } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface AnnotationColorPickerProps {
@@ -42,7 +42,7 @@ const AnnotationColorPicker: React.FC<AnnotationColorPickerProps> = ({
       
       {/* 颜色选择器 */}
       <div
-        className="fixed z-[210] bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 p-3 min-w-[200px]"
+        className="fixed z-[210] bg-white dark:bg-[#21232c] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55)] border border-zinc-950/10 dark:border-white/[0.09] p-3 min-w-[220px] animate-scale-in"
         style={{
           left: `${position.x}px`,
           top: `${position.y}px`,
@@ -51,8 +51,8 @@ const AnnotationColorPicker: React.FC<AnnotationColorPickerProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 mb-3">
-          <Palette className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-          <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+          <Palette className="w-4 h-4 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} />
+          <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
             {t.changeNodeColor || '修改颜色'}
           </h3>
         </div>
@@ -63,13 +63,14 @@ const AnnotationColorPicker: React.FC<AnnotationColorPickerProps> = ({
             <button
               key={color.value}
               onClick={() => handleSelectColor(color.value)}
-              className={`w-8 h-8 rounded-md border-2 transition-all hover:scale-110 cursor-pointer ${
+              className={`w-8 h-8 rounded-lg border transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer ${
                 currentColor === color.value 
-                  ? 'border-gray-900 dark:border-gray-100 ring-2 ring-offset-2 ring-indigo-500' 
-                  : 'border-gray-200 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
+                  ? 'border-zinc-900 dark:border-zinc-100 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-[#19191b]' 
+                  : 'border-zinc-950/10 dark:border-white/15'
               }`}
               style={{ backgroundColor: color.value }}
               title={color.name}
+              aria-label={color.name}
             />
           ))}
         </div>
@@ -80,20 +81,22 @@ const AnnotationColorPicker: React.FC<AnnotationColorPickerProps> = ({
             type="color"
             value={customColor}
             onChange={(e) => setCustomColor(e.target.value)}
-            className="w-10 h-8 rounded border border-gray-300 dark:border-gray-600 cursor-pointer"
+            className="w-9 h-8 rounded-lg border border-zinc-950/10 dark:border-white/10 bg-transparent cursor-pointer"
+            aria-label={t.customColor || 'Custom color'}
           />
           <input
             type="text"
             value={customColor}
             onChange={(e) => setCustomColor(e.target.value)}
-            className="flex-1 px-2 py-1 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
+            className="flex-1 h-8 px-2 text-sm font-mono bg-white dark:bg-[#141415] text-zinc-900 dark:text-zinc-100 border border-zinc-950/10 dark:border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
             placeholder="#3b82f6"
           />
           <button
             onClick={() => handleSelectColor(customColor)}
-            className="px-3 py-1 bg-indigo-600 dark:bg-indigo-500 text-white text-sm font-medium rounded hover:bg-indigo-700 dark:hover:bg-indigo-600 transition-colors cursor-pointer"
+            aria-label={t.apply || 'Apply'}
+            className="h-8 w-8 inline-flex items-center justify-center bg-indigo-600 dark:bg-indigo-500 text-white rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
           >
-            ✓
+            <Check className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
       </div>
