@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import mermaid from 'mermaid';
 import { toPng, toJpeg } from 'html-to-image';
-import { ZoomIn, ZoomOut, Maximize2, Move, Target } from 'lucide-react';
+import { ZoomIn, ZoomOut, Maximize2, Target, AlertCircle } from 'lucide-react';
 import type { ThemeConfig } from '../utils/themes';
 import type { BackgroundStyle } from '../utils/backgrounds';
 import type { FontOption } from '../utils/fonts';
@@ -9,6 +9,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import ColorPicker from './ColorPicker';
 import AnnotationLayer from './AnnotationLayer';
 import AnnotationColorPicker from './AnnotationColorPicker';
+import Kbd from './Kbd';
 import type { Annotation, AnnotationType, Point } from '../types/annotation';
 import { trackEvent } from './GoogleAnalytics';
 import { AnalyticsEvents } from '../hooks/useAnalytics';
@@ -30,6 +31,7 @@ interface PreviewProps {
 
 export interface PreviewHandle {
   exportImage: (transparent: boolean) => Promise<void>;
+  exportSvg: () => void;
   copyImage: (transparent: boolean) => Promise<void>;
   clearAnnotations: () => void;
   refresh: () => void;
@@ -790,6 +792,23 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       // 强制重新渲染预览
       setRenderKey(prev => prev + 1);
     },
+    exportSvg: () => {
+      if (!contentRef.current || !svg) return;
+      const svgEl = contentRef.current.querySelector('svg');
+      if (!svgEl) return;
+      const cloned = svgEl.cloneNode(true) as SVGSVGElement;
+      if (!cloned.getAttribute('xmlns')) {
+        cloned.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      }
+      const serialized = new XMLSerializer().serializeToString(cloned);
+      const blob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = `modern-mermaid-${Date.now()}.svg`;
+      link.href = url;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
     copyImage: async (transparent: boolean) => {
       if (!contentRef.current || !svg) return;
 
@@ -1419,99 +1438,136 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
     >
        {/* 错误提示 */}
        {error && (
-        <div className="absolute top-20 right-4 bg-red-100 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-2 rounded-md text-sm shadow-sm z-20">
-               {error}
-           </div>
+        <div className="absolute top-16 md:top-20 right-3 md:right-4 max-w-md bg-red-50/95 dark:bg-red-950/85 backdrop-blur-sm border border-red-500/20 text-red-700 dark:text-red-300 px-3.5 py-2.5 rounded-xl text-sm shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-none flex items-start gap-2.5 z-20 animate-scale-in">
+          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-600 dark:text-red-400" strokeWidth={1.5} />
+          <span className="leading-snug">{error}</span>
+        </div>
+       )}
+
+       {/* Empty canvas state */}
+       {!code.trim() && !svg && !loading && !error && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 p-6">
+          <div className="text-center max-w-xs">
+            <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">{t.editorSubtitle}</p>
+            <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{t.selectExample}</p>
+          </div>
+        </div>
        )}
        
        {/* 加载中 */}
        {loading && !svg && (
            <div className="absolute inset-0 flex items-center justify-center z-10">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 dark:border-indigo-400"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-zinc-200 dark:border-zinc-800 border-t-indigo-600 dark:border-t-indigo-400"></div>
            </div>
        )}
        
       {/* 导出Loading - 全局居中 */}
       {exporting && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/40 dark:bg-black/60 backdrop-blur-sm z-[9999]">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl p-6 flex flex-col items-center gap-4">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-200 dark:border-indigo-900 border-t-indigo-600 dark:border-t-indigo-400"></div>
-            <div className="text-gray-700 dark:text-gray-200 font-medium">{t.export}...</div>
-            <div className="text-gray-500 dark:text-gray-400 text-sm">{t.exportDesc}</div>
-              </div>
+        <div className="fixed inset-0 flex items-center justify-center bg-black/40 dark:bg-black/65 backdrop-blur-sm z-[9999]">
+          <div className="bg-white dark:bg-[#21232c] border border-zinc-950/10 dark:border-white/[0.09] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55)] p-6 flex flex-col items-center gap-3 min-w-[240px] animate-scale-in">
+            <div className="animate-spin rounded-full h-9 w-9 border-2 border-zinc-200 dark:border-zinc-800 border-t-indigo-600 dark:border-t-indigo-400"></div>
+            <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{t.export}...</div>
+            <div className="text-xs text-zinc-500 dark:text-zinc-400">{t.exportDesc}</div>
           </div>
+        </div>
       )}
       
      {/* 复制Loading - 全局居中 */}
      {copying && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/40 dark:bg-black/60 backdrop-blur-sm z-[9999]">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl p-6 flex flex-col items-center gap-4">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-200 dark:border-indigo-900 border-t-indigo-600 dark:border-t-indigo-400"></div>
-            <div className="text-gray-700 dark:text-gray-200 font-medium">{t.copying}</div>
-            <div className="text-gray-500 dark:text-gray-400 text-sm">{t.copyingDesc}</div>
+        <div className="fixed inset-0 flex items-center justify-center bg-black/40 dark:bg-black/65 backdrop-blur-sm z-[9999]">
+          <div className="bg-white dark:bg-[#21232c] border border-zinc-950/10 dark:border-white/[0.09] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55)] p-6 flex flex-col items-center gap-3 min-w-[240px] animate-scale-in">
+            <div className="animate-spin rounded-full h-9 w-9 border-2 border-zinc-200 dark:border-zinc-800 border-t-indigo-600 dark:border-t-indigo-400"></div>
+            <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{t.copying}</div>
+            <div className="text-xs text-zinc-500 dark:text-zinc-400">{t.copyingDesc}</div>
           </div>
         </div>
       )}
 
-      {/* 复制成功提示 - 全局居中 */}
+      {/* Copy confirmation toast */}
       {copySuccess && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/40 dark:bg-black/60 backdrop-blur-sm z-[9999]">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl p-6 flex flex-col items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-              <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none">
+          <div className="bg-white dark:bg-[#21232c] border border-zinc-950/10 dark:border-white/[0.09] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] px-4 py-3 flex items-center gap-3 animate-slide-down">
+            <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 flex-shrink-0" />
+            <div>
+              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{t.copySuccess}</div>
+              <div className="text-xs text-zinc-500 dark:text-zinc-400">{t.copySuccessDesc}</div>
             </div>
-            <div className="text-gray-700 dark:text-gray-200 font-medium">{t.copySuccess}</div>
-            <div className="text-gray-500 dark:text-gray-400 text-sm">{t.copySuccessDesc}</div>
           </div>
         </div>
       )}
 
-       {/* 缩放和移动控制按钮 */}
-       <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
-         <button
-           onClick={handleZoomIn}
-          className="p-2 bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 rounded-lg shadow-md transition-colors cursor-pointer"
-           title={t.zoomIn}
-         >
-          <ZoomIn size={20} className="text-gray-700 dark:text-gray-300" />
-         </button>
-         <button
-           onClick={handleZoomOut}
-          className="p-2 bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 rounded-lg shadow-md transition-colors cursor-pointer"
-           title={t.zoomOut}
-         >
-          <ZoomOut size={20} className="text-gray-700 dark:text-gray-300" />
-         </button>
-         <button
-           onClick={handleResetZoom}
-          className="p-2 bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 rounded-lg shadow-md transition-colors cursor-pointer"
-           title={t.resetView}
-         >
-          <Target size={20} className="text-gray-700 dark:text-gray-300" />
+      {/* Zoom & view controls */}
+      <div className="absolute top-3 left-3 md:top-4 md:left-4 flex flex-col bg-white dark:bg-[#1b1d24] border border-zinc-950/10 dark:border-white/[0.09] rounded-xl p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.35)] gap-1 z-20">
+        <button
+          onClick={handleZoomIn}
+          className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#272a35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
+          title={t.zoomIn}
+          aria-label={t.zoomIn}
+        >
+          <ZoomIn className="w-4 h-4" strokeWidth={1.5} />
+        </button>
+        <button
+          onClick={handleZoomOut}
+          className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#272a35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
+          title={t.zoomOut}
+          aria-label={t.zoomOut}
+        >
+          <ZoomOut className="w-4 h-4" strokeWidth={1.5} />
+        </button>
+        <div className="h-px bg-zinc-950/10 dark:bg-white/[0.08] mx-1" />
+        <button
+          onClick={handleResetZoom}
+          className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#272a35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
+          title={t.resetView}
+          aria-label={t.resetView}
+        >
+          <Target className="w-4 h-4" strokeWidth={1.5} />
         </button>
         <button
           onClick={onToggleFullscreen}
-          className="p-2 bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 rounded-lg shadow-md transition-colors cursor-pointer"
-          title={isFullscreen ? t.exitFullscreen || '退出全屏' : t.enterFullscreen || '进入全屏'}
+          className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#272a35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
+          title={isFullscreen ? t.exitFullscreen || 'Exit fullscreen' : t.enterFullscreen || 'Fullscreen'}
+          aria-label={isFullscreen ? t.exitFullscreen || 'Exit fullscreen' : t.enterFullscreen || 'Fullscreen'}
         >
-          <Maximize2 size={20} className="text-gray-700 dark:text-gray-300" />
-         </button>
-        <div className="p-2 bg-white/90 dark:bg-gray-800/90 rounded-lg shadow-md flex items-center justify-center" title={t.dragToMove}>
-          <Move size={16} className="text-gray-500 dark:text-gray-400" />
-         </div>
-       </div>
-       
-       {/* 缩放级别显示 */}
-      <div className="absolute bottom-4 left-4 px-3 py-1 bg-white/90 dark:bg-gray-800/90 rounded-lg shadow-md text-sm text-gray-700 dark:text-gray-300 z-20">
-         {Math.round(scale * 100)}%
-       </div>
-       
-       {/* 提示信息 */}
-      <div className="absolute bottom-4 right-4 px-3 py-1 bg-white/90 dark:bg-gray-800/90 rounded-lg shadow-md text-xs text-gray-600 dark:text-gray-400 z-20">
-         {t.scrollZoom} | {t.dragMove}
-       </div>
+          <Maximize2 className="w-4 h-4" strokeWidth={1.5} />
+        </button>
+      </div>
+
+      {/* Tabular zoom readout */}
+      <div className="absolute bottom-3 left-3 md:bottom-4 md:left-4 h-8 px-3 inline-flex items-center bg-white dark:bg-[#1b1d24] border border-zinc-950/10 dark:border-white/[0.09] rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.35)] font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-300 z-20">
+        {Math.round(scale * 100)}%
+      </div>
+
+      {/* Canvas navigation hints */}
+      <div className="hidden sm:inline-flex absolute bottom-4 right-4 h-8 px-3 items-center gap-2.5 bg-white dark:bg-[#1b1d24] border border-zinc-950/10 dark:border-white/[0.09] rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-xs text-zinc-500 dark:text-zinc-400 z-20">
+        <span className="inline-flex items-center gap-1.5">
+          <Kbd>{t.scrollKey}</Kbd>
+          <span>{t.zoomAction}</span>
+        </span>
+        <span className="h-3 w-px bg-zinc-950/10 dark:bg-white/[0.08]" />
+        <span className="inline-flex items-center gap-1.5">
+          <Kbd>{t.dragKey}</Kbd>
+          <span>{t.moveAction}</span>
+        </span>
+        {selectedAnnotationId && (
+          <>
+            <span className="h-3 w-px bg-zinc-950/10 dark:bg-white/[0.08]" />
+            <span className="inline-flex items-center gap-1">
+              <Kbd>Del</Kbd>
+              <span className="inline-flex items-center gap-0.5">
+                <Kbd>⌘/Ctrl</Kbd>
+                <Kbd>D</Kbd>
+              </span>
+            </span>
+          </>
+        )}
+        {isFullscreen && (
+          <>
+            <span className="h-3 w-px bg-zinc-950/10 dark:bg-white/[0.08]" />
+            <Kbd>Esc</Kbd>
+          </>
+        )}
+      </div>
        
        {/* SVG 内容容器 */}
        <div 
