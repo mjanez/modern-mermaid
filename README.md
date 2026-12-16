@@ -5,8 +5,7 @@
 ![Modern Mermaid Banner](docs/images/banner.svg)
 <!-- 👆 请在此处添加项目横幅截图 -->
 
-[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://modern-mermaid.live/)
-[![Discord](https://img.shields.io/discord/YOUR_DISCORD_ID?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/tGxevHhz)
+[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://mjanez.github.io/modern_mermaid/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
 [![Mermaid](https://img.shields.io/badge/Mermaid-11.12-ff3670?logo=mermaid)](https://mermaid.js.org/)
@@ -124,7 +123,7 @@ Live Experience: [https://modern-mermaid.live/](https://modern-mermaid.live/)
 
 ```bash
 # Clone the repository
-git clone https://github.com/gotoailab/modern_mermaid.git
+git clone https://github.com/mjanez/modern_mermaid.git
 cd modern_mermaid
 
 # Install dependencies (using pnpm recommended)
@@ -268,17 +267,15 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [React](https://reactjs.org/) - UI framework
 - [Tailwind CSS](https://tailwindcss.com/) - Styling framework
 - [Vite](https://vitejs.dev/) - Build tool
-- All our [contributors](https://github.com/gotoailab/modern_mermaid/graphs/contributors)
+- All our [contributors](https://github.com/mjanez/modern_mermaid/graphs/contributors)
+- Upstream project [gotoailab/modern_mermaid](https://github.com/gotoailab/modern_mermaid)
 
 ---
 
 ## 📞 Contact & Support
 
-- 🌐 **Website**: [modern-mermaid.live](https://modern-mermaid.live/)
-- 💬 **Discord**: [Join our community](https://discord.gg/tGxevHhz)
-- 🐛 **Issues**: [GitHub Issues](https://github.com/gotoailab/modern_mermaid/issues)
-- 📧 **Email**: chg80333@gmail.com
-- 𝕏 **𝕏（Twitter）**: @chg80333
+- 🌐 **Website**: [mjanez.github.io/modern_mermaid](https://mjanez.github.io/modern_mermaid/)
+- 🐛 **Issues**: [GitHub Issues](https://github.com/mjanez/modern_mermaid/issues)
 
 ---
 
