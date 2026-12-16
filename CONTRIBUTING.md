@@ -57,11 +57,11 @@ Unsure where to begin? You can start by looking through `good-first-issue` and `
 
 ```bash
 # Clone your fork
-git clone https://github.com/YOUR_USERNAME/modern_mermaid.git
-cd modern_mermaid
+git clone https://github.com/YOUR_USERNAME/modern-mermaid.git
+cd modern-mermaid
 
 # Add upstream remote
-git remote add upstream https://github.com/gotoailab/modern_mermaid.git
+git remote add upstream https://github.com/mjanez/modern-mermaid.git
 
 # Install dependencies
 pnpm install

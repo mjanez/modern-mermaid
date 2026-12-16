@@ -123,8 +123,8 @@ Live Experience: [https://modern-mermaid.mjanez.dev/](https://modern-mermaid.mja
 
 ```bash
 # Clone the repository
-git clone https://github.com/mjanez/modern_mermaid.git
-cd modern_mermaid
+git clone https://github.com/mjanez/modern-mermaid.git
+cd modern-mermaid
 
 # Install dependencies (using pnpm recommended)
 pnpm install
@@ -251,7 +251,7 @@ We love contributions! Here's how you can help:
 
 ## 🌟 Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=gotoailab/modern_mermaid&type=Date)](https://star-history.com/#gotoailab/modern_mermaid&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=mjanez/modern-mermaid&type=Date)](https://star-history.com/#mjanez/modern-mermaid&Date)
 
 ---
 
@@ -267,7 +267,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [React](https://reactjs.org/) - UI framework
 - [Tailwind CSS](https://tailwindcss.com/) - Styling framework
 - [Vite](https://vitejs.dev/) - Build tool
-- All our [contributors](https://github.com/mjanez/modern_mermaid/graphs/contributors)
+- All our [contributors](https://github.com/mjanez/modern-mermaid/graphs/contributors)
 - Upstream project [gotoailab/modern_mermaid](https://github.com/gotoailab/modern_mermaid)
 
 ---
@@ -275,7 +275,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Contact & Support
 
 - 🌐 **Website**: [modern-mermaid.mjanez.dev](https://modern-mermaid.mjanez.dev/)
-- 🐛 **Issues**: [GitHub Issues](https://github.com/mjanez/modern_mermaid/issues)
+- 🐛 **Issues**: [GitHub Issues](https://github.com/mjanez/modern-mermaid/issues)
 
 ---
 

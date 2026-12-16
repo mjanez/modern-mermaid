@@ -122,8 +122,8 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/gotoailab/modern_mermaid.git
-cd modern_mermaid
+git clone https://github.com/mjanez/modern-mermaid.git
+cd modern-mermaid
 
 # 安装依赖（推荐使用 pnpm）
 pnpm install
@@ -250,7 +250,7 @@ graph TD
 
 ## 🌟 Star 历史
 
-[![Star History Chart](https://api.star-history.com/svg?repos=gotoailab/modern_mermaid&type=Date)](https://star-history.com/#gotoailab/modern_mermaid&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=mjanez/modern-mermaid&type=Date)](https://star-history.com/#mjanez/modern-mermaid&Date)
 
 ---
 
@@ -266,7 +266,7 @@ graph TD
 - [React](https://reactjs.org/) - UI 框架
 - [Tailwind CSS](https://tailwindcss.com/) - 样式框架
 - [Vite](https://vitejs.dev/) - 构建工具
-- 所有[贡献者](https://github.com/gotoailab/modern_mermaid/graphs/contributors)
+- 所有[贡献者](https://github.com/mjanez/modern-mermaid/graphs/contributors)
 
 ---
 
@@ -274,7 +274,7 @@ graph TD
 
 - 🌐 **网站**：[modern-mermaid.live](https://modern-mermaid.live/)
 - 💬 **Discord**：[加入我们的社区](https://discord.gg/tGxevHhz)
-- 🐛 **Issues**：[GitHub Issues](https://github.com/gotoailab/modern_mermaid/issues)
+- 🐛 **Issues**：[GitHub Issues](https://github.com/mjanez/modern-mermaid/issues)
 - 📧 **邮箱**：support@gotoailab.com
 
 ---

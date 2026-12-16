@@ -122,8 +122,8 @@ Experiência ao Vivo: [https://modern-mermaid.live/](https://modern-mermaid.live
 
 ```bash
 # Clonar o repositório
-git clone https://github.com/gotoailab/modern_mermaid.git
-cd modern_mermaid
+git clone https://github.com/mjanez/modern-mermaid.git
+cd modern-mermaid
 
 # Instalar dependências (recomenda-se usar pnpm)
 pnpm install
@@ -241,7 +241,7 @@ Adoramos contribuições! Veja como você pode ajudar:
 
 ## 🌟 Histórico de Estrelas
 
-[![Star History Chart](https://api.star-history.com/svg?repos=gotoailab/modern_mermaid&type=Date)](https://star-history.com/#gotoailab/modern_mermaid&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=mjanez/modern-mermaid&type=Date)](https://star-history.com/#mjanez/modern-mermaid&Date)
 
 ---
 
@@ -257,7 +257,7 @@ Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICE
 - [React](https://reactjs.org/) - Framework de UI
 - [Tailwind CSS](https://tailwindcss.com/) - Framework de estilos
 - [Vite](https://vitejs.dev/) - Ferramenta de build
-- Todos os nossos [contribuidores](https://github.com/gotoailab/modern_mermaid/graphs/contributors)
+- Todos os nossos [contribuidores](https://github.com/mjanez/modern-mermaid/graphs/contributors)
 
 ---
 
@@ -265,7 +265,7 @@ Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICE
 
 - 🌐 **Site**: [modern-mermaid.live](https://modern-mermaid.live/)
 - 💬 **Discord**: [Junte-se à nossa comunidade](https://discord.gg/tGxevHhz)
-- 🐛 **Issues**: [GitHub Issues](https://github.com/gotoailab/modern_mermaid/issues)
+- 🐛 **Issues**: [GitHub Issues](https://github.com/mjanez/modern-mermaid/issues)
 - 📧 **Email**: support@gotoailab.com
 
 ---

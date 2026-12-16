@@ -122,8 +122,8 @@
 
 ```bash
 # リポジトリをクローン
-git clone https://github.com/gotoailab/modern_mermaid.git
-cd modern_mermaid
+git clone https://github.com/mjanez/modern-mermaid.git
+cd modern-mermaid
 
 # 依存関係をインストール（pnpm 推奨）
 pnpm install
@@ -241,7 +241,7 @@ graph TD
 
 ## 🌟 Star 履歴
 
-[![Star History Chart](https://api.star-history.com/svg?repos=gotoailab/modern_mermaid&type=Date)](https://star-history.com/#gotoailab/modern_mermaid&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=mjanez/modern-mermaid&type=Date)](https://star-history.com/#mjanez/modern-mermaid&Date)
 
 ---
 
@@ -257,7 +257,7 @@ graph TD
 - [React](https://reactjs.org/) - UI フレームワーク
 - [Tailwind CSS](https://tailwindcss.com/) - スタイリングフレームワーク
 - [Vite](https://vitejs.dev/) - ビルドツール
-- すべての[コントリビューター](https://github.com/gotoailab/modern_mermaid/graphs/contributors)
+- すべての[コントリビューター](https://github.com/mjanez/modern-mermaid/graphs/contributors)
 
 ---
 
@@ -265,7 +265,7 @@ graph TD
 
 - 🌐 **ウェブサイト**：[modern-mermaid.live](https://modern-mermaid.live/)
 - 💬 **Discord**：[コミュニティに参加](https://discord.gg/tGxevHhz)
-- 🐛 **Issues**：[GitHub Issues](https://github.com/gotoailab/modern_mermaid/issues)
+- 🐛 **Issues**：[GitHub Issues](https://github.com/mjanez/modern-mermaid/issues)
 - 📧 **メール**：support@gotoailab.com
 
 ---

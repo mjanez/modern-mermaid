@@ -28,7 +28,7 @@ const Header = () => {
         </button>
         <LanguageSwitcher />
         <a
-          href="https://github.com/mjanez/modern_mermaid"
+          href="https://github.com/mjanez/modern-mermaid"
           target="_blank"
           rel="noopener noreferrer"
           className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer group"
