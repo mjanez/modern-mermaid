@@ -4,7 +4,7 @@ export type ThemeType = 'linearLight' | 'linearDark' | 'notion' | 'ghibli' | 'sp
 
 export interface ThemeConfig {
   name: string;
-  mermaidConfig: MermaidConfig;
+  mermaidConfig: MermaidConfig & { themeCSS?: string };
   bgClass: string; 
   bgStyle?: React.CSSProperties; // For custom patterns
     annotationColors: {
