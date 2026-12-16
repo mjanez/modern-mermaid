@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import mermaid from 'mermaid';
 import { azureIconPack } from '../utils/azureIconPack';
 import { gcpIconPack } from '../utils/gcpIconPack';
@@ -55,10 +53,20 @@ describe('Mermaid icon packs', () => {
     expect(svg).not.toContain('fill="currentColor"');
   });
 
-  it('renders specific Azure and GCP service icons from demo/diagram.mmd without fallbacks', async () => {
+  it('renders specific Azure and GCP service icons without fallbacks', async () => {
     await mermaidIconsReady;
-    const demoDiagram = readFileSync(resolve(process.cwd(), 'demo/diagram.mmd'), 'utf8');
-    const { svg } = await mermaid.render('demo-azure-gcp-test', demoDiagram);
+    const { svg } = await mermaid.render(
+      'azure-gcp-services-test',
+      `architecture-beta
+        group project(azure:subscription)[Suscripción proyecto]
+        group platform(azure:resource-group)[rg-pre-amgdato] in project
+        service entra(azure:entra-id)[Entra ID] in platform
+        service app(azure:container-apps)[ACA] in platform
+        service kv(azure:key-vault)[Key Vault] in platform
+        service purview(azure:purview)[Purview] in platform
+        service bigquery(gcp:bigquery)[BigQuery EU] in platform
+        app:R --> L:bigquery`,
+    );
 
     expect(svg).not.toContain('>?</text>');
     expect(svg).not.toContain('fill="currentColor"');
