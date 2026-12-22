@@ -69,9 +69,9 @@ Puedes buscarlos todos en el [catálogo de iconos](https://modern-mermaid.mjanez
 
 - Los borradores y los diagramas guardados se quedan en tu navegador. Si borras los datos del sitio, se pierden.
 - El enlace para compartir contiene el diagrama completo: quien tenga el enlace puede leerlo.
-- Las anotaciones viajan en el enlace, pero no aparecen en las imágenes exportadas.
+- Las anotaciones viajan en el enlace y aparecen en las imágenes exportadas.
 - El texto ASCII funciona con diagramas de flujo, de secuencia, ER y algunos más. El editor avisa cuando un tipo no tiene versión en texto.
-- Haz clic derecho en un nodo para cambiarle el color.
+- Haz clic derecho en un nodo, o mantenlo pulsado en pantallas táctiles, para cambiarle el color.
 | Atajo | Acción |
 |---|---|
 | `Ctrl/Cmd + K` | Buscar un icono |

@@ -36,10 +36,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ position, onClose, onSelectCo
       
       {/* 颜色选择器 */}
       <div
-        className="fixed z-[210] bg-white dark:bg-[#21232c] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55)] border border-zinc-950/10 dark:border-white/[0.09] p-4 min-w-[280px] animate-scale-in"
+        className="fixed z-[210] bg-white dark:bg-[#21232c] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55)] border border-zinc-950/10 dark:border-white/[0.09] p-4 w-72 animate-scale-in"
         style={{
-          left: `${position.x}px`,
-          top: `${position.y}px`,
+          left: `clamp(9.5rem, ${position.x}px, calc(100vw - 9.5rem))`,
+          top: `clamp(1.5rem, ${position.y}px, calc(100dvh - 19rem))`,
           transform: 'translate(-50%, -10px)',
         }}
         onClick={(e) => e.stopPropagation()}
@@ -93,7 +93,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ position, onClose, onSelectCo
               type="text"
               value={customColor}
               onChange={(e) => setCustomColor(e.target.value)}
-              className="flex-1 h-9 px-3 text-sm font-mono bg-white dark:bg-[#141415] text-zinc-900 dark:text-zinc-100 border border-zinc-950/10 dark:border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              className="flex-1 min-w-0 h-9 px-3 text-sm font-mono bg-white dark:bg-[#141415] text-zinc-900 dark:text-zinc-100 border border-zinc-950/10 dark:border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
               placeholder="#3b82f6"
             />
             <button

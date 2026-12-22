@@ -13,6 +13,7 @@ import Kbd from './Kbd';
 import type { Annotation, AnnotationType, Point } from '../types/annotation';
 import { trackEvent } from './GoogleAnalytics';
 import { AnalyticsEvents } from '../hooks/useAnalytics';
+import { useLongPress } from '../hooks/useLongPress';
 import { mermaidIconsReady } from '../utils/mermaidIcons';
 import { getArchitectureGroupStyles } from '../utils/architectureStyles';
 import { getThemePalette } from '../utils/themePalette';
@@ -583,10 +584,29 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
     return a && b ? [a, b] : null;
   };
 
+  const openNodeColorPicker = (target: Element, x: number, y: number): boolean => {
+    // Mermaid v13 identifies nodes with data-id; edges carry an "e:" data-ast
+    const node = target.closest('[data-id]');
+    const nodeId = node?.getAttribute('data-id');
+    if (!node || !nodeId || node.getAttribute('data-ast')?.startsWith('e:')) return false;
+    setSelectedNodeId(nodeId);
+    setColorPickerPos({ x, y });
+    setShowColorPicker(true);
+    return true;
+  };
+
+  const longPress = useLongPress(({ target, x, y }) => {
+    if (!openNodeColorPicker(target, x, y)) return;
+    setSelectedAnnotationId(null);
+    activePointers.current.clear();
+    setIsDragging(false);
+  });
+
   // One pointer pans, two pinch-zoom
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 || (e.target as Element).closest('button')) return;
     if (selectedTool && selectedTool !== 'select') return; // 绘制工具激活时不拖动画布
+    longPress.press(e);
     // A primary pointer starts a new gesture: drop any pointer whose "up" never reached us
     if (e.isPrimary) activePointers.current.clear();
     const point = { x: e.clientX, y: e.clientY };
@@ -597,6 +617,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
+    longPress.move(e);
     if (!isDragging || !activePointers.current.has(e.pointerId)) return;
     // Captured on move, not on press, so plain clicks still reach the diagram
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -619,6 +640,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
   };
 
   const handlePointerEnd = (e: React.PointerEvent) => {
+    longPress.cancel();
     activePointers.current.delete(e.pointerId);
     pinchStart.current = null;
     const [remaining] = activePointers.current.values();
@@ -635,13 +657,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       setSelectedAnnotationId(null);
     }
 
-    // Mermaid v13 identifies nodes with data-id; edges carry an "e:" data-ast
-    const node = (e.target as Element).closest('[data-id]');
-    const nodeId = node?.getAttribute('data-id');
-    if (!node || !nodeId || node.getAttribute('data-ast')?.startsWith('e:')) return;
-    setSelectedNodeId(nodeId);
-    setColorPickerPos({ x: e.clientX, y: e.clientY });
-    setShowColorPicker(true);
+    openNodeColorPicker(e.target as Element, e.clientX, e.clientY);
   };
 
   // 生成边框颜色（比填充色深一些）
@@ -1089,6 +1105,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         onPointerLeave={handlePointerEnd}
+        {...longPress.capture}
     >
        {/* 错误提示 */}
        {error && (
