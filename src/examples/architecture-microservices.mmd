@@ -1,0 +1,15 @@
+architecture-beta
+    group api(cloud)[${api}]
+
+    service client(internet)[${client}]
+    service gateway(server)[${gateway}] in api
+    service auth(server)[${auth}] in api
+    service orders(server)[${orders}] in api
+    service db(database)[${db}] in api
+    service storage(disk)[${storage}] in api
+
+    client:R --> L:gateway
+    gateway:B --> T:auth
+    gateway:R --> L:orders
+    orders:B --> T:db
+    orders:R --> L:storage

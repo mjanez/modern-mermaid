@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> ${created}: ${createOrder}
+    ${created} --> ${paid}: ${paymentSuccess}
+    ${created} --> ${cancelled}: ${cancelOrder}
+    ${paid} --> ${processing}: ${startProcessing}
+    ${processing} --> ${shipped}: ${shipItems}
+    ${shipped} --> ${delivered}: ${confirmDelivery}
+    ${delivered} --> [*]
+    ${cancelled} --> [*]
+
+    ${processing} --> ${cancelled}: ${cancelRequest}
+    ${shipped} --> ${returned}: ${returnRequest}
+    ${returned} --> [*]

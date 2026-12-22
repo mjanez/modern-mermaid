@@ -1,0 +1,43 @@
+architecture-beta
+    group tenant(azure:entra-id)[${tenant}]
+    group project(azure:subscription)[${project}]
+    group platform(azure:resource-group)[${platform}] in project
+    group external(server)[${external}]
+    group integrations(cloud)[${integrations}]
+
+    service users(internet)[${users}]
+    service entra(azure:entra-id)[${entra}] in tenant
+    service runner(logos:docker-icon)[${runner}] in tenant
+
+    service ingress(azure:application-gateway)[${ingress}] in platform
+    service app(azure:container-apps)[${app}] in platform
+    service cosmos(azure:cosmos-db)[Cosmos DB] in platform
+    service raw(azure:storage-account)[${raw}] in platform
+    service kv(azure:key-vault)[${kv}] in platform
+    service acr(azure:container-registry)[${acr}] in platform
+    service logs(azure:log-analytics)[${logs}] in platform
+    service pe(azure:private-endpoint)[${pe}] in platform
+
+    service ext_source(database)[${extSource}] in external
+
+    service fabric(azure:power-bi)[Power BI] in integrations
+    service curated(gcp:cloud-storage)[${curated}] in integrations
+    service bigquery(gcp:bigquery)[BigQuery EU] in integrations
+
+    users:B --> T:ingress{group}
+    runner{group}:B --> T:ingress{group}
+    entra{group}:B --> T:app{group}
+
+    ingress:B --> T:app
+    acr:R --> L:app
+    kv:R --> L:app
+    app:R --> L:logs
+    app:B --> T:cosmos
+    app:B --> T:raw
+    pe:L --> R:raw
+
+    ext_source{group}:L --> R:pe{group}
+
+    cosmos{group}:B --> T:fabric{group}
+    raw{group}:B --> T:curated{group}
+    curated:R --> L:bigquery

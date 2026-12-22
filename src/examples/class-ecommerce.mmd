@@ -1,0 +1,40 @@
+classDiagram
+    class ${userClass} {
+        +int ${userId}
+        +string ${username}
+        +string ${email}
+        +${login}()
+        +${register}()
+        +${updateProfile}()
+    }
+
+    class ${productClass} {
+        +int ${productId}
+        +string ${productName}
+        +decimal ${price}
+        +int ${stock}
+        +${updateStock}()
+        +${getDetails}()
+    }
+
+    class ${orderClass} {
+        +int ${orderId}
+        +datetime ${createdAt}
+        +decimal ${total}
+        +string ${status}
+        +${createOrder}()
+        +${cancelOrder}()
+    }
+
+    class ${cartClass} {
+        +int ${cartId}
+        +${addProduct}()
+        +${removeProduct}()
+        +${clear}()
+        +${calculateTotal}()
+    }
+
+    ${userClass} "1" --> "0..*" ${orderClass} : ${places}
+    ${userClass} "1" --> "1" ${cartClass} : ${owns}
+    ${orderClass} "1" --> "1..*" ${productClass} : ${contains}
+    ${cartClass} "1" --> "0..*" ${productClass} : ${contains}

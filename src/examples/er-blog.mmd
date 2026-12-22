@@ -1,0 +1,40 @@
+erDiagram
+    ${userEntity} ||--o{ ${postEntity} : ${writes}
+    ${userEntity} ||--o{ ${commentEntity} : ${makes}
+    ${postEntity} ||--o{ ${commentEntity} : ${has}
+    ${postEntity} }o--|| ${categoryEntity} : ${belongsTo}
+    ${postEntity} }o--o{ ${tagEntity} : ${hasTag}
+
+    ${userEntity} {
+        int ${userId} PK
+        string ${username}
+        string ${email}
+        datetime ${createdAt}
+    }
+
+    ${postEntity} {
+        int ${postId} PK
+        int ${userId} FK
+        int ${categoryId} FK
+        string ${title}
+        text ${content}
+        datetime ${publishedAt}
+    }
+
+    ${commentEntity} {
+        int ${commentId} PK
+        int ${userId} FK
+        int ${postId} FK
+        text ${content}
+        datetime ${createdAt}
+    }
+
+    ${categoryEntity} {
+        int ${categoryId} PK
+        string ${name}
+    }
+
+    ${tagEntity} {
+        int ${tagId} PK
+        string ${name}
+    }

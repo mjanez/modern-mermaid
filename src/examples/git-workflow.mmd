@@ -1,0 +1,14 @@
+gitGraph
+    commit id: "${initialCommit}"
+    branch develop
+    checkout develop
+    commit id: "${featureA}"
+    commit id: "${featureB}"
+    checkout main
+    merge develop
+    commit id: "${release1}"
+    branch hotfix
+    commit id: "${fixBug}"
+    checkout main
+    merge hotfix
+    commit id: "${release101}"

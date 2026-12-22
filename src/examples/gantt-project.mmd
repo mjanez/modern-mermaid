@@ -1,0 +1,15 @@
+gantt
+    title ${title}
+    dateFormat YYYY-MM-DD
+    section ${planning}
+    ${requirements} :a1, 2024-01-01, 10d
+    ${mockups} :a2, after a1, 15d
+    section ${development}
+    ${backendApi} :a3, 2024-01-26, 20d
+    ${frontendUi} :a4, after a3, 15d
+    ${integration} :a5, after a4, 10d
+    section ${testing}
+    ${unitTesting} :a6, after a5, 7d
+    ${integrationTesting} :a7, after a6, 5d
+    section ${deployment}
+    ${productionDeploy} :a8, after a7, 3d

@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant ${user}
+    participant ${website}
+    participant ${gateway}
+    participant ${bank}
+
+    ${user}->>${website}: ${checkout}
+    ${website}->>${user}: ${showPage}
+    ${user}->>${website}: ${enterInfo}
+    ${website}->>${gateway}: ${sendRequest}
+    ${gateway}->>${bank}: ${verifyInfo}
+
+    alt ${altSuccess}
+        ${bank}-->>${gateway}: ${authSuccess}
+        ${gateway}-->>${website}: ${confirmed}
+        ${website}-->>${user}: ${showSuccess}
+    else ${altFailed}
+        ${bank}-->>${gateway}: ${authFailed}
+        ${gateway}-->>${website}: ${paymentFailed}
+        ${website}-->>${user}: ${showError}
+    end

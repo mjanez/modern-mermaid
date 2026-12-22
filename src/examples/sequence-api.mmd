@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor ${user}
+    participant ${client}
+    participant API
+    participant ${database}
+
+    ${user}->>${client}: ${enterCredentials}
+    ${client}->>API: POST /auth/login
+    API->>${database}: ${queryUser}
+    ${database}-->>API: ${userData}
+
+    alt ${altValid}
+        API->>API: ${generateJwt}
+        API-->>${client}: ${okToken}
+        ${client}-->>${user}: ${loginSuccess}
+    else ${altInvalid}
+        API-->>${client}: ${unauthorized}
+        ${client}-->>${user}: ${showError}
+    end

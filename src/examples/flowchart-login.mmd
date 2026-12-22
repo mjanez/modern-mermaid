@@ -1,0 +1,12 @@
+flowchart TD
+    Start([${start}]) --> Input[${input}]
+    Input --> Validate{${validate}}
+    Validate -->|${valid}| CheckDB[${checkDb}]
+    Validate -->|${invalid}| Error1[${error1}]
+    Error1 --> Input
+    CheckDB --> Match{${match}}
+    Match -->|${yes}| Success[${success}]
+    Match -->|${no}| Error2[${error2}]
+    Error2 --> Input
+    Success --> Dashboard[${dashboard}]
+    Dashboard --> End([${end}])

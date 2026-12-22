@@ -1,0 +1,7 @@
+graph TD
+    A[${start}] --> B{${working}}
+    B -->|${yes}| C[${great}]
+    B -->|${no}| D[${debug}]
+    D --> E[${fix}]
+    E --> B
+    C --> F[${end}]
