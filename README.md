@@ -8,7 +8,7 @@
 [![Live Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://modern-mermaid.mjanez.dev/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
-[![Mermaid](https://img.shields.io/badge/Mermaid-11.12-ff3670?logo=mermaid)](https://mermaid.js.org/)
+[![Mermaid](https://img.shields.io/badge/Mermaid-13.0_beta-ff3670?logo=mermaid)](https://mermaid.js.org/)
 
 **A modern, powerful, and beautiful Mermaid.js diagram editor and previewer**
 
@@ -32,7 +32,7 @@ Live Experience: [https://modern-mermaid.mjanez.dev/](https://modern-mermaid.mja
 ## ✨ Features
 
 ### 🎨 **Professional Themes**
-- **10+ Beautiful Themes**: Linear Light/Dark, Industrial, Hand Drawn, Studio Ghibli, Retro, and more
+- **25+ Beautiful Themes**: Linear Light/Dark, Industrial, Hand Drawn, Studio Ghibli, Retro, and more
 - **Custom Backgrounds**: Gradient, solid colors, and patterns
 - **Font Selection**: Multiple professional fonts including Fira Code, JetBrains Mono, and more
 - **Dark Mode**: Full dark mode support with automatic theme switching
@@ -40,14 +40,18 @@ Live Experience: [https://modern-mermaid.mjanez.dev/](https://modern-mermaid.mja
 ### ⚡ **Powerful Editor**
 - **Syntax Highlighting**: Real-time Mermaid syntax highlighting with color-coded keywords
 - **Line Numbers**: Clear line numbering for easy reference
-- **Auto-completion**: Smart suggestions for Mermaid syntax
+- **Auto-completion**: Diagram types on the first line, keywords for that diagram below it, and architecture icons
+- **Drag & Drop**: Drop a `.mmd` file, or a `.md` file containing a Mermaid code block, to load it
+- **Saved Diagrams**: Keep several named diagrams in your browser; your workspace is restored on reload
+- **Mobile View**: Switch between Code, Split and Preview
 - **Resizable Panels**: Adjustable editor and preview pane sizes
 
 ### 🖼️ **Advanced Export**
 - **High-Quality Export**: Export diagrams in PNG (transparent) or JPG (with background)
 - **Clipboard Copy**: One-click copy diagrams to clipboard with/without background
-- **Custom Resolution**: Export at 3x resolution for crystal-clear images
-- **Batch Export**: Export multiple diagrams at once
+- **Custom Resolution**: Export at 1x, 2x, 3x or 4x
+- **ASCII Copy**: Copy flowcharts, sequence and other supported diagrams as plain text
+- **Share Links**: Theme, annotations and node colors travel in the URL
 
 ### 🎯 **Annotation Tools**
 - **Drawing Tools**: Arrows, rectangles, circles, lines, and text annotations
@@ -57,7 +61,7 @@ Live Experience: [https://modern-mermaid.mjanez.dev/](https://modern-mermaid.mja
 ### 🔧 **Interactive Features**
 - **Live Preview**: Real-time rendering as you type
 - **Auto-scaling**: Diagrams automatically scale to fit the viewport
-- **Zoom & Pan**: Smooth zoom and pan controls with mouse/trackpad
+- **Zoom & Pan**: Mouse, trackpad and touch, including pinch-to-zoom
 - **Fullscreen Mode**: Distraction-free editing experience
 - **Node Coloring**: Right-click on nodes to change colors
 
@@ -174,7 +178,7 @@ pnpm build:extension
 | **TypeScript** | 5.9 | Type Safety |
 | **Vite** | 7.2 | Build Tool |
 | **Tailwind CSS** | 4.1 | Styling |
-| **Mermaid.js** | 11.12 | Diagram Rendering |
+| **Mermaid.js** | 13.0 (beta) | Diagram Rendering |
 | **Lucide React** | 0.554 | Icons |
 | **html-to-image** | 1.11 | Image Export |
 
@@ -213,7 +217,7 @@ graph TD
     D --> A
 ```
 
-More examples available in the [examples directory](src/utils/examples.ts).
+More examples available in the [examples directory](src/examples/).
 
 ---
 

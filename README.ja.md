@@ -9,7 +9,7 @@
 [![Discord](https://img.shields.io/discord/YOUR_DISCORD_ID?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/tGxevHhz)
 [![ライセンス](https://img.shields.io/badge/ライセンス-MIT-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
-[![Mermaid](https://img.shields.io/badge/Mermaid-11.12-ff3670?logo=mermaid)](https://mermaid.js.org/)
+[![Mermaid](https://img.shields.io/badge/Mermaid-13.0_beta-ff3670?logo=mermaid)](https://mermaid.js.org/)
 
 **モダンで強力、そして美しい Mermaid.js ダイアグラムエディター＆プレビューアー**
 
@@ -164,7 +164,7 @@ pnpm preview
 | **TypeScript** | 5.9 | 型安全性 |
 | **Vite** | 7.2 | ビルドツール |
 | **Tailwind CSS** | 4.1 | スタイリング |
-| **Mermaid.js** | 11.12 | ダイアグラムレンダリング |
+| **Mermaid.js** | 13.0 (beta) | ダイアグラムレンダリング |
 | **Lucide React** | 0.554 | アイコン |
 | **html-to-image** | 1.11 | 画像エクスポート |
 
@@ -203,7 +203,7 @@ graph TD
     D --> A
 ```
 
-その他の例は [examples ディレクトリ](src/utils/examples.ts) で利用可能です。
+その他の例は [examples ディレクトリ](src/examples/) で利用可能です。
 
 ---
 

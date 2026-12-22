@@ -9,7 +9,7 @@
 [![Discord](https://img.shields.io/discord/YOUR_DISCORD_ID?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/tGxevHhz)
 [![许可证](https://img.shields.io/badge/许可证-MIT-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
-[![Mermaid](https://img.shields.io/badge/Mermaid-11.12-ff3670?logo=mermaid)](https://mermaid.js.org/)
+[![Mermaid](https://img.shields.io/badge/Mermaid-13.0_beta-ff3670?logo=mermaid)](https://mermaid.js.org/)
 
 **现代化、强大且美观的 Mermaid.js 图表编辑器和预览器**
 
@@ -173,7 +173,7 @@ pnpm build:extension
 | **TypeScript** | 5.9 | 类型安全 |
 | **Vite** | 7.2 | 构建工具 |
 | **Tailwind CSS** | 4.1 | 样式 |
-| **Mermaid.js** | 11.12 | 图表渲染 |
+| **Mermaid.js** | 13.0 (beta) | 图表渲染 |
 | **Lucide React** | 0.554 | 图标 |
 | **html-to-image** | 1.11 | 图片导出 |
 
@@ -212,7 +212,7 @@ graph TD
     D --> A
 ```
 
-更多示例请查看 [示例目录](src/utils/examples.ts)。
+更多示例请查看 [示例目录](src/examples/)。
 
 ---
 

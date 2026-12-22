@@ -7,7 +7,7 @@
 [![Discord](https://img.shields.io/discord/YOUR_DISCORD_ID?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/tGxevHhz)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
-[![Mermaid](https://img.shields.io/badge/Mermaid-11.12-ff3670?logo=mermaid)](https://mermaid.js.org/)
+[![Mermaid](https://img.shields.io/badge/Mermaid-13.0_beta-ff3670?logo=mermaid)](https://mermaid.js.org/)
 
 **Un editor y visor de diagramas Mermaid.js moderno, potente y hermoso**
 
@@ -162,7 +162,7 @@ pnpm preview
 | **TypeScript** | 5.9 | Seguridad de Tipos |
 | **Vite** | 7.2 | Herramienta de Compilación |
 | **Tailwind CSS** | 4.1 | Estilos |
-| **Mermaid.js** | 11.12 | Renderizado de Diagramas |
+| **Mermaid.js** | 13.0 (beta) | Renderizado de Diagramas |
 | **Lucide React** | 0.554 | Iconos |
 | **html-to-image** | 1.11 | Exportación de Imágenes |
 
@@ -201,7 +201,7 @@ graph TD
     D --> A
 ```
 
-Más ejemplos disponibles en el [directorio de ejemplos](src/utils/examples.ts).
+Más ejemplos disponibles en el [directorio de ejemplos](src/examples/).
 
 ---
 
