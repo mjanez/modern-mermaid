@@ -3,6 +3,14 @@ import { WrapText, Shapes, Search, X } from 'lucide-react';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { highlightMermaidLine } from '../utils/syntaxHighlight';
+import { getSyntaxSuggestions, type SyntaxSuggestion } from '../utils/syntaxAutocomplete';
+import {
+  BUILTIN_ICONS,
+  iconPackCache,
+  loadPackIcons,
+  type CatalogIcon,
+  type IconPackPrefix,
+} from '../utils/iconCatalog';
 
 interface EditorProps {
   code: string;
@@ -11,20 +19,11 @@ interface EditorProps {
   jumpRequest?: { line: number; nonce: number } | null;
 }
 
-interface AutocompleteIcon {
-  name: string;
-  syntax: string;
-  body: string;
-  viewBox: string;
-}
-
 interface HistoryEntry {
   code: string;
   selectionStart: number;
   selectionEnd: number;
 }
-
-type IconPackPrefix = 'logos' | 'azure' | 'gcp' | 'builtin';
 
 const INDENT = '  ';
 const PAIR_MAP: Record<string, string> = {
@@ -34,74 +33,6 @@ const PAIR_MAP: Record<string, string> = {
   '"': '"',
   "'": "'",
 };
-
-const BUILTIN_AUTOCOMPLETE_ICONS: AutocompleteIcon[] = [
-  {
-    name: 'cloud',
-    syntax: 'cloud',
-    viewBox: '0 0 24 24',
-    body: '<path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
-  },
-  {
-    name: 'database',
-    syntax: 'database',
-    viewBox: '0 0 24 24',
-    body: '<ellipse cx="12" cy="5" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="1.75"/><path fill="none" stroke="currentColor" stroke-width="1.75" d="M3 5v14a9 3 0 0 0 18 0V5"/><path fill="none" stroke="currentColor" stroke-width="1.75" d="M3 12a9 3 0 0 0 18 0"/>',
-  },
-  {
-    name: 'disk',
-    syntax: 'disk',
-    viewBox: '0 0 24 24',
-    body: '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
-  },
-  {
-    name: 'internet',
-    syntax: 'internet',
-    viewBox: '0 0 24 24',
-    body: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path fill="none" stroke="currentColor" stroke-width="1.75" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/>',
-  },
-  {
-    name: 'server',
-    syntax: 'server',
-    viewBox: '0 0 24 24',
-    body: '<rect x="3" y="4" width="18" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="3" y="14" width="18" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="7" cy="17" r="1" fill="currentColor"/>',
-  },
-];
-
-const iconPackCache: Partial<Record<IconPackPrefix, AutocompleteIcon[]>> = {
-  builtin: BUILTIN_AUTOCOMPLETE_ICONS,
-};
-
-async function loadPackIcons(prefix: IconPackPrefix): Promise<AutocompleteIcon[]> {
-  const cached = iconPackCache[prefix];
-  if (cached) return cached;
-
-  let pack: {
-    width?: number;
-    height?: number;
-    icons: Record<string, { body: string; width?: number; height?: number; left?: number; top?: number }>;
-  };
-
-  if (prefix === 'logos') {
-    pack = (await import('../utils/logoIconPack')).logosIconPack;
-  } else if (prefix === 'azure') {
-    pack = (await import('../utils/azureIconPack')).azureIconPack;
-  } else {
-    pack = (await import('../utils/gcpIconPack')).gcpIconPack;
-  }
-
-  const defaultW = pack.width ?? 64;
-  const defaultH = pack.height ?? 64;
-  const items = Object.entries(pack.icons).map(([name, data]) => ({
-    name,
-    syntax: `${prefix}:${name}`,
-    body: data.body,
-    viewBox: `${data.left ?? 0} ${data.top ?? 0} ${data.width ?? defaultW} ${data.height ?? defaultH}`,
-  }));
-
-  iconPackCache[prefix] = items;
-  return items;
-}
 
 interface AutocompleteContext {
   packs: IconPackPrefix[];
@@ -163,8 +94,8 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
   const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
   const [iconPickerQuery, setIconPickerQuery] = useState('');
   const [iconPickerIdx, setIconPickerIdx] = useState(0);
-  const [loadedPacks, setLoadedPacks] = useState<Partial<Record<IconPackPrefix, AutocompleteIcon[]>>>({
-    builtin: BUILTIN_AUTOCOMPLETE_ICONS,
+  const [loadedPacks, setLoadedPacks] = useState<Partial<Record<IconPackPrefix, CatalogIcon[]>>>({
+    builtin: BUILTIN_ICONS,
   });
 
   // Undo / Redo history stack (supports both typing and programmatic edits like Tab, %%, autocomplete)
@@ -314,9 +245,14 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
     };
   }, [missingPacks]);
 
-  const suggestions = useMemo(() => {
+  const syntaxCtx = useMemo(() => {
+    if (autocompleteCtx || dismissedAtCursor === cursorPos) return null;
+    return getSyntaxSuggestions(code, cursorPos);
+  }, [autocompleteCtx, code, cursorPos, dismissedAtCursor]);
+
+  const iconSuggestions = useMemo(() => {
     if (!autocompleteCtx) return [];
-    const pool: AutocompleteIcon[] = [];
+    const pool: CatalogIcon[] = [];
     for (const p of autocompleteCtx.packs) {
       const items = loadedPacks[p] ?? iconPackCache[p];
       if (items) pool.push(...items);
@@ -328,13 +264,21 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
     return filtered.slice(0, 12);
   }, [autocompleteCtx, loadedPacks]);
 
+  const suggestions: Array<{ label: string; icon?: CatalogIcon; accept: () => void }> = syntaxCtx
+    ? syntaxCtx.items.map((item) => ({ label: item.label, accept: () => insertSyntax(item) }))
+    : iconSuggestions.map((icon) => ({
+        label: icon.syntax,
+        icon,
+        accept: () => insertAutocomplete(icon),
+      }));
+
   const safeSuggestionIdx =
     suggestions.length > 0 ? Math.min(selectedSuggestionIdx, suggestions.length - 1) : 0;
 
   const pickerResults = useMemo(() => {
     if (!isIconPickerOpen) return [];
     const allPacks: IconPackPrefix[] = ['azure', 'gcp', 'logos', 'builtin'];
-    const pool: AutocompleteIcon[] = [];
+    const pool: CatalogIcon[] = [];
     for (const p of allPacks) {
       const items = loadedPacks[p] ?? iconPackCache[p];
       if (items) pool.push(...items);
@@ -352,7 +296,7 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
   const safePickerIdx =
     pickerResults.length > 0 ? Math.min(iconPickerIdx, pickerResults.length - 1) : 0;
 
-  const insertFromIconPicker = (icon: AutocompleteIcon) => {
+  const insertFromIconPicker = (icon: CatalogIcon) => {
     const el = textareaRef.current;
     const pos = el ? el.selectionStart : cursorPos;
     const prevChar = pos > 0 ? code[pos - 1] : '';
@@ -414,7 +358,7 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
     }
   };
 
-  const insertAutocomplete = (icon: AutocompleteIcon) => {
+  const insertAutocomplete = (icon: CatalogIcon) => {
     if (!autocompleteCtx || !textareaRef.current) return;
     const afterChar = code[cursorPos] === ')' ? '' : ')';
     const nextCode =
@@ -424,6 +368,16 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
       code.slice(cursorPos);
     const nextCursor = autocompleteCtx.replaceStart + icon.syntax.length + (afterChar ? 1 : 0);
 
+    setDismissedAtCursor(nextCursor);
+    setSelectedSuggestionIdx(0);
+    commitChange(nextCode, nextCursor, nextCursor, true);
+  };
+
+  const insertSyntax = (item: SyntaxSuggestion) => {
+    if (!syntaxCtx) return;
+    const nextCode =
+      code.slice(0, syntaxCtx.replaceStart) + item.insert + code.slice(cursorPos);
+    const nextCursor = syntaxCtx.replaceStart + item.caret;
     setDismissedAtCursor(nextCursor);
     setSelectedSuggestionIdx(0);
     commitChange(nextCode, nextCursor, nextCursor, true);
@@ -486,7 +440,7 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
     }
 
     // Autocomplete keyboard navigation
-    if (suggestions.length > 0 && autocompleteCtx) {
+    if (suggestions.length > 0) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         setSelectedSuggestionIdx((prev) => (prev + 1) % suggestions.length);
@@ -499,7 +453,7 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
       }
       if (e.key === 'Enter' || e.key === 'Tab') {
         e.preventDefault();
-        insertAutocomplete(suggestions[safeSuggestionIdx]);
+        suggestions[safeSuggestionIdx].accept();
         return;
       }
       if (e.key === 'Escape') {
@@ -710,24 +664,24 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
             autoCapitalize="off"
           />
 
-          {/* Contextual Icon Autocomplete Popover */}
-          {suggestions.length > 0 && autocompleteCtx && (
+          {/* Contextual autocomplete popover */}
+          {suggestions.length > 0 && (
             <div
               role="listbox"
-              aria-label="Icon autocomplete"
+              aria-label="Autocomplete"
               className="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-72 max-h-56 overflow-y-auto bg-white dark:bg-[#21232c] border border-zinc-950/10 dark:border-white/[0.09] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.1)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] p-1 z-30 animate-scale-in"
             >
-              {suggestions.map((icon, idx) => {
+              {suggestions.map((item, idx) => {
                 const isSelected = idx === safeSuggestionIdx;
                 return (
                   <button
-                    key={icon.syntax}
+                    key={item.label}
                     type="button"
                     role="option"
                     aria-selected={isSelected}
                     onMouseDown={(e) => {
                       e.preventDefault();
-                      insertAutocomplete(icon);
+                      item.accept();
                     }}
                     className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-mono rounded-lg transition-colors duration-100 cursor-pointer text-left ${
                       isSelected
@@ -735,13 +689,15 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
                         : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#2b2e3b]'
                     }`}
                   >
-                    <svg
-                      viewBox={icon.viewBox}
-                      className="w-4 h-4 flex-shrink-0"
-                      aria-hidden="true"
-                      dangerouslySetInnerHTML={{ __html: icon.body }}
-                    />
-                    <span className="truncate">{icon.syntax}</span>
+                    {item.icon && (
+                      <svg
+                        viewBox={item.icon.viewBox}
+                        className="w-4 h-4 flex-shrink-0"
+                        aria-hidden="true"
+                        dangerouslySetInnerHTML={{ __html: item.icon.body }}
+                      />
+                    )}
+                    <span className="truncate">{item.label}</span>
                   </button>
                 );
               })}
