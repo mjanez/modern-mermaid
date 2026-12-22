@@ -1,10 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import Layout from './components/Layout';
-import DocsPage, { type DocsSection } from './components/DocsPage';
+import type { DocsSection } from './components/DocsPage';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { DarkModeProvider } from './contexts/DarkModeContext';
 import GoogleAnalytics from './components/GoogleAnalytics';
 import UserNotice from './components/UserNotice';
+
+const DocsPage = lazy(() => import('./components/DocsPage'));
 
 export type AppRoute = 'editor' | 'docs';
 
@@ -92,13 +94,21 @@ function App() {
         <GoogleAnalytics />
         <UserNotice />
         {route === 'docs' ? (
-          <DocsPage
-            activePage={docsSection}
-            onSelectPage={(section) => navigate('docs', section)}
-            onBackToEditor={() => navigate('editor')}
-            onTryInEditor={handleTryInEditor}
-            onNavigate={(r) => navigate(r)}
-          />
+          <Suspense
+            fallback={
+              <div className="min-h-screen bg-zinc-50 dark:bg-[#111216] flex items-center justify-center">
+                <div className="animate-spin rounded-full h-7 w-7 border-2 border-zinc-200 dark:border-zinc-800 border-t-indigo-600 dark:border-t-indigo-400" />
+              </div>
+            }
+          >
+            <DocsPage
+              activePage={docsSection}
+              onSelectPage={(section) => navigate('docs', section)}
+              onBackToEditor={() => navigate('editor')}
+              onTryInEditor={handleTryInEditor}
+              onNavigate={(r) => navigate(r)}
+            />
+          </Suspense>
         ) : (
           <Layout
             initialCodeOverride={pendingCode}

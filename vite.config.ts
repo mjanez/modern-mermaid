@@ -77,7 +77,22 @@ export default defineConfig(({ mode }) => {
             return chunkInfo.name === 'background' ? '[name].js' : 'assets/[name]-[hash].js';
           }
         }
-      } : {}
+      } : {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+              return 'vendor-react';
+            }
+            if (id.includes('node_modules/lucide-react')) {
+              return 'vendor-lucide';
+            }
+            if (id.includes('src/utils/themes.ts')) {
+              return 'themes';
+            }
+            return undefined;
+          },
+        },
+      }
     },
     server: {
       host: '0.0.0.0',
