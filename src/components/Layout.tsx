@@ -66,6 +66,8 @@ const Layout: React.FC<LayoutProps> = ({
   const [customStylesLoaded, setCustomStylesLoaded] = useState<boolean>(false); // 追踪是否加载了自定义背景/字体
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [syntaxErrorLine, setSyntaxErrorLine] = useState<number | null>(null);
+  const [jumpRequest, setJumpRequest] = useState<{ line: number; nonce: number } | null>(null);
   const previewRef = useRef<PreviewHandle>(null);
   const { t, language } = useLanguage();
 
@@ -111,6 +113,72 @@ const Layout: React.FC<LayoutProps> = ({
     }
   };
 
+  const copyTextWithToast = (text: string, successMsg: string) => {
+    const showSuccess = () => {
+      setToastMessage(successMsg);
+      setShowToast(true);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(showSuccess).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showSuccess();
+      });
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showSuccess();
+  };
+
+  const handleCopyCode = (format: 'raw' | 'markdown') => {
+    const payload =
+      format === 'markdown' ? `\`\`\`mermaid\n${code.trimEnd()}\n\`\`\`` : code;
+    trackEvent('copy_code', {
+      format,
+      theme: currentTheme,
+      code_length: code.length,
+    });
+    copyTextWithToast(payload, t.codeCopied);
+  };
+
+  const handleDownloadMmd = () => {
+    trackEvent(AnalyticsEvents.EXPORT_IMAGE, {
+      format: 'mmd',
+      transparent: false,
+      theme: currentTheme,
+      has_annotations: annotationCount > 0,
+      annotation_count: annotationCount,
+    });
+    const content = code.endsWith('\n') ? code : `${code}\n`;
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `mermaid-diagram-${Date.now()}.mmd`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleJumpToLine = (line: number) => {
+    if (isFullscreen) {
+      setIsFullscreen(false);
+    }
+    setJumpRequest({ line, nonce: Date.now() });
+  };
+
   const handleShare = () => {
     // 生成分享链接
     const shareURL = generateShareURL({
@@ -129,15 +197,7 @@ const Layout: React.FC<LayoutProps> = ({
       compressed_url_length: shareURL.length
     });
     
-    // 复制到剪贴板
-    navigator.clipboard.writeText(shareURL).then(() => {
-      setToastMessage(t.shareCopied);
-      setShowToast(true);
-    }).catch((err) => {
-      console.error('Failed to copy share link:', err);
-      // 降级方案：显示链接让用户手动复制
-      prompt(t.share, shareURL);
-    });
+    copyTextWithToast(shareURL, t.shareCopied);
   };
 
   const handleBackgroundChange = (bg: BackgroundStyle) => {
@@ -149,8 +209,7 @@ const Layout: React.FC<LayoutProps> = ({
     });
     
     setSelectedBackground(bg);
-    // 用户手动更改了背景，允许后续主题切换时重置
-    setCustomStylesLoaded(false);
+    setCustomStylesLoaded(bg.id !== 'default' || selectedFont.id !== 'default');
   };
 
   const handleFontChange = (font: FontOption) => {
@@ -162,8 +221,7 @@ const Layout: React.FC<LayoutProps> = ({
     });
     
     setSelectedFont(font);
-    // 用户手动更改了字体，允许后续主题切换时重置
-    setCustomStylesLoaded(false);
+    setCustomStylesLoaded(font.id !== 'default' || selectedBackground.id !== 'default');
   };
 
   // 清空编辑器
@@ -346,9 +404,7 @@ const Layout: React.FC<LayoutProps> = ({
       }
       
       // 加载主题（在背景和字体之后）
-      if (shareParams.theme) {
-        const validThemes: ThemeType[] = ['linearLight', 'linearDark', 'notion', 'ghibli', 'spotless', 'brutalist', 'glassmorphism', 'memphis', 'softPop', 'cyberpunk', 'monochrome', 'darkMinimal', 'wireframe', 'handDrawn', 'grafana', 'noir', 'material', 'aurora'];
-        if (validThemes.includes(shareParams.theme as ThemeType)) {
+      if (shareParams.theme && shareParams.theme in themes) {
           setCurrentTheme(shareParams.theme as ThemeType);
           
           // 追踪从 URL 加载主题
@@ -356,7 +412,6 @@ const Layout: React.FC<LayoutProps> = ({
             theme: shareParams.theme,
             from_share: !!shareParams.code
           });
-        }
       }
       
       // 标记初始加载完成
@@ -456,7 +511,11 @@ const Layout: React.FC<LayoutProps> = ({
            <div className="flex-shrink-0 h-12 px-3 sm:px-4 border-b border-zinc-950/10 dark:border-white/[0.08] bg-white dark:bg-[#16171d] flex items-center justify-between gap-2">
              <div className="flex items-center gap-2 min-w-0">
                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{t.editor}</span>
-               <ExampleSelector onSelectExample={handleExampleSelect} />
+               <ExampleSelector
+                 onSelectExample={handleExampleSelect}
+                 currentCode={code}
+                 defaultCode={defaultCode}
+               />
                
                {/* Refresh & clear buttons */}
                <div className="flex items-center gap-1">
@@ -481,13 +540,20 @@ const Layout: React.FC<LayoutProps> = ({
              <span className="hidden sm:inline text-xs font-mono text-zinc-500 dark:text-zinc-400 truncate">{t.editorSubtitle}</span>
            </div>
            <div className="flex-1 overflow-hidden min-h-0">
-             <Editor code={code} onChange={handleCodeChange} />
+             <Editor
+               code={code}
+               onChange={handleCodeChange}
+               errorLine={syntaxErrorLine}
+               jumpRequest={jumpRequest}
+             />
            </div>
         </div>
         )}
         
         {/* Resizable divider */}
-        {!isFullscreen && <ResizableDivider onResize={handleResize} />}
+        {!isFullscreen && (
+          <ResizableDivider onResize={handleResize} currentWidth={leftPanelWidth} />
+        )}
         
         {/* Right Pane: Preview */}
         <div 
@@ -499,7 +565,9 @@ const Layout: React.FC<LayoutProps> = ({
                 onThemeChange={handleThemeChange}
                 onDownload={handleDownload}
                 onDownloadSvg={handleDownloadSvg}
+                onDownloadMmd={handleDownloadMmd}
                 onCopy={handleCopy}
+                onCopyCode={handleCopyCode}
                 onShare={handleShare}
                 selectedBackground={selectedBackground.id}
                 onBackgroundChange={handleBackgroundChange}
@@ -523,6 +591,8 @@ const Layout: React.FC<LayoutProps> = ({
              onAnnotationCountChange={handleAnnotationCountChange}
              isFullscreen={isFullscreen}
              onToggleFullscreen={handleToggleFullscreen}
+             onSyntaxErrorChange={(err) => setSyntaxErrorLine(err?.line ?? null)}
+             onJumpToLine={handleJumpToLine}
            />
         </div>
       </main>

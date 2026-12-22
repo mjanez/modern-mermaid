@@ -35,8 +35,12 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return urlLang;
     }
     
-    const saved = localStorage.getItem('mermaid-language');
-    return (saved as Language) || 'en';
+    try {
+      const saved = globalThis.localStorage?.getItem?.('mermaid-language');
+      return (saved as Language) || 'en';
+    } catch {
+      return 'en';
+    }
   });
 
   // 监听 URL 变化（例如浏览器前进/后退）
@@ -74,7 +78,11 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
     
     setLanguageState(lang);
-    localStorage.setItem('mermaid-language', lang);
+    try {
+      globalThis.localStorage?.setItem?.('mermaid-language', lang);
+    } catch {
+      // Ignore unavailable storage
+    }
     // 更新 URL 参数
     updateURLLanguage(lang);
   };

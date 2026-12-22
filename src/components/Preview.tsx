@@ -27,6 +27,8 @@ interface PreviewProps {
   onAnnotationCountChange: (count: number) => void;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  onSyntaxErrorChange?: (err: { line: number | null; message: string } | null) => void;
+  onJumpToLine?: (line: number) => void;
 }
 
 export interface PreviewHandle {
@@ -44,11 +46,16 @@ mermaid.initialize({
   suppressErrorRendering: true, // 隐藏错误渲染到 DOM
 });
 
-const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, customBackground, customFont, onCodeChange, selectedTool, onSelectTool, onAnnotationCountChange, isFullscreen, onToggleFullscreen }, ref) => {
+const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, customBackground, customFont, onCodeChange, selectedTool, onSelectTool, onAnnotationCountChange, isFullscreen, onToggleFullscreen, onSyntaxErrorChange, onJumpToLine }, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const [errorLine, setErrorLine] = useState<number | null>(null);
+  const onSyntaxErrorChangeRef = useRef(onSyntaxErrorChange);
+  useEffect(() => {
+    onSyntaxErrorChangeRef.current = onSyntaxErrorChange;
+  }, [onSyntaxErrorChange]);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false); // 导出Loading状态
   const [copying, setCopying] = useState(false); // 复制Loading状态
@@ -995,7 +1002,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
         });
 
         setCopying(false);
-        setError('复制失败: ' + (err as Error).message);
+        setError(`${t.copyFailed}: ${(err as Error).message}`);
 
         // 3秒后隐藏错误提示
         setTimeout(() => {
@@ -1208,12 +1215,17 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
     const renderDiagram = async () => {
       if (!code) {
           setSvg('');
+          setError(null);
+          setErrorLine(null);
+          onSyntaxErrorChangeRef.current?.(null);
           return;
       }
       
       setLoading(true);
       try {
         setError(null);
+        setErrorLine(null);
+        onSyntaxErrorChangeRef.current?.(null);
         await mermaidIconsReady;
         // Unique ID for each render
         const id = `mermaid-${Date.now()}`;
@@ -1360,7 +1372,17 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
         setSvg(processedSvg);
       } catch (err) {
         console.error('Mermaid render error:', err);
-        setError('Syntax Error: Please check your Mermaid syntax.');
+        const rawMsg = err instanceof Error ? err.message : String(err);
+        const lineMatch = rawMsg.match(/(?:error at line|parse error on line|line)\s+(\d+)/i);
+        const parsedLine = lineMatch ? Number.parseInt(lineMatch[1], 10) : null;
+        const summary =
+          rawMsg
+            .split('\n')
+            .map((l) => l.trim())
+            .find((l) => l.length > 0) || t.syntaxErrorTitle;
+        setError(summary);
+        setErrorLine(parsedLine);
+        onSyntaxErrorChangeRef.current?.({ line: parsedLine, message: summary });
       } finally {
         setLoading(false);
       }
@@ -1371,7 +1393,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
     }, 300); // 降低防抖延迟从 600ms 到 300ms，提升响应速度
 
     return () => clearTimeout(timeoutId);
-  }, [code, themeConfig, actualFont, nodeColors, renderKey]);
+  }, [code, themeConfig, actualFont, nodeColors, renderKey, t.syntaxErrorTitle]);
 
   // 自动调整缩放以适应容器
   useEffect(() => {
@@ -1438,9 +1460,26 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
     >
        {/* 错误提示 */}
        {error && (
-        <div className="absolute top-16 md:top-20 right-3 md:right-4 max-w-md bg-red-50/95 dark:bg-red-950/85 backdrop-blur-sm border border-red-500/20 text-red-700 dark:text-red-300 px-3.5 py-2.5 rounded-xl text-sm shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-none flex items-start gap-2.5 z-20 animate-scale-in">
+        <div
+          role="alert"
+          className="absolute top-16 md:top-20 right-3 md:right-4 max-w-md bg-red-50/95 dark:bg-red-950/90 backdrop-blur-sm border border-red-500/20 text-red-700 dark:text-red-300 px-3.5 py-2.5 rounded-xl text-sm shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.45)] flex items-start gap-2.5 z-20 animate-scale-in"
+        >
           <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-600 dark:text-red-400" strokeWidth={1.5} />
-          <span className="leading-snug">{error}</span>
+          <div className="min-w-0 flex-1">
+            <p className="leading-snug break-words text-xs sm:text-sm">{error}</p>
+            {errorLine !== null && onJumpToLine && (
+              <button
+                type="button"
+                onClick={() => onJumpToLine(errorLine)}
+                className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-200 underline underline-offset-2 hover:text-red-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 rounded cursor-pointer"
+              >
+                <span>
+                  {t.jumpToLine} {errorLine}
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
+          </div>
         </div>
        )}
 

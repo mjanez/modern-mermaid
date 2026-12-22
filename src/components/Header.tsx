@@ -58,9 +58,11 @@ const Header: React.FC<HeaderProps> = ({ currentRoute = 'editor', onNavigate }) 
         </button>
 
         <button
+          type="button"
           onClick={toggleDarkMode}
           className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#272a35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
-          aria-label="Toggle dark mode"
+          aria-label={t.toggleDarkMode}
+          title={t.toggleDarkMode}
         >
           {isDarkMode ? (
             <Sun className="w-4 h-4" strokeWidth={1.5} />
@@ -74,8 +76,8 @@ const Header: React.FC<HeaderProps> = ({ currentRoute = 'editor', onNavigate }) 
           target="_blank"
           rel="noopener noreferrer"
           className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#272a35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
-          aria-label="Visit our GitHub repository"
-          title="GitHub"
+          aria-label={t.githubRepo}
+          title={t.githubRepo}
         >
           <Github className="w-4 h-4" strokeWidth={1.5} />
         </a>

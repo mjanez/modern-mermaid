@@ -9,10 +9,13 @@ const DarkModeContext = createContext<DarkModeContextType | undefined>(undefined
 
 export const DarkModeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    // 从 localStorage 读取用户偏好
-    const saved = localStorage.getItem('darkMode');
-    if (saved !== null) {
-      return saved === 'true';
+    try {
+      const saved = globalThis.localStorage?.getItem?.('darkMode');
+      if (saved !== null && saved !== undefined) {
+        return saved === 'true';
+      }
+    } catch {
+      // Ignore unavailable storage
     }
     // 默认使用浅色模式
     return false;
@@ -25,8 +28,11 @@ export const DarkModeProvider: React.FC<{ children: ReactNode }> = ({ children }
     } else {
       document.documentElement.classList.remove('dark');
     }
-    // 保存到 localStorage
-    localStorage.setItem('darkMode', isDarkMode.toString());
+    try {
+      globalThis.localStorage?.setItem?.('darkMode', isDarkMode.toString());
+    } catch {
+      // Ignore unavailable storage
+    }
   }, [isDarkMode]);
 
   const toggleDarkMode = () => {

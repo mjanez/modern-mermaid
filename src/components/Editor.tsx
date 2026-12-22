@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { WrapText } from 'lucide-react';
+import { WrapText, Shapes, Search, X } from 'lucide-react';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { highlightMermaidLine } from '../utils/syntaxHighlight';
@@ -7,6 +7,8 @@ import { highlightMermaidLine } from '../utils/syntaxHighlight';
 interface EditorProps {
   code: string;
   onChange: (code: string) => void;
+  errorLine?: number | null;
+  jumpRequest?: { line: number; nonce: number } | null;
 }
 
 interface AutocompleteIcon {
@@ -146,17 +148,21 @@ function getAutocompleteContext(code: string, cursor: number): AutocompleteConte
   return null;
 }
 
-const Editor: React.FC<EditorProps> = ({ code, onChange }) => {
+const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpRequest = null }) => {
   const { isDarkMode } = useDarkMode();
   const { t } = useLanguage();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLDivElement>(null);
   const lineNumberRef = useRef<HTMLDivElement>(null);
+  const iconSearchInputRef = useRef<HTMLInputElement>(null);
 
   const [cursorPos, setCursorPos] = useState(0);
   const [wordWrap, setWordWrap] = useState(false);
   const [dismissedAtCursor, setDismissedAtCursor] = useState<number | null>(null);
   const [selectedSuggestionIdx, setSelectedSuggestionIdx] = useState(0);
+  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
+  const [iconPickerQuery, setIconPickerQuery] = useState('');
+  const [iconPickerIdx, setIconPickerIdx] = useState(0);
   const [loadedPacks, setLoadedPacks] = useState<Partial<Record<IconPackPrefix, AutocompleteIcon[]>>>({
     builtin: BUILTIN_AUTOCOMPLETE_ICONS,
   });
@@ -280,9 +286,13 @@ const Editor: React.FC<EditorProps> = ({ code, onChange }) => {
   }, [code, cursorPos, dismissedAtCursor]);
 
   const missingPacks = useMemo(() => {
-    if (!autocompleteCtx) return [];
-    return autocompleteCtx.packs.filter((p) => !loadedPacks[p] && !iconPackCache[p]);
-  }, [autocompleteCtx, loadedPacks]);
+    const requested: IconPackPrefix[] = isIconPickerOpen
+      ? ['builtin', 'azure', 'gcp', 'logos']
+      : autocompleteCtx
+        ? autocompleteCtx.packs
+        : [];
+    return requested.filter((p) => !loadedPacks[p] && !iconPackCache[p]);
+  }, [autocompleteCtx, isIconPickerOpen, loadedPacks]);
 
   useEffect(() => {
     if (missingPacks.length === 0) return;
@@ -320,6 +330,77 @@ const Editor: React.FC<EditorProps> = ({ code, onChange }) => {
 
   const safeSuggestionIdx =
     suggestions.length > 0 ? Math.min(selectedSuggestionIdx, suggestions.length - 1) : 0;
+
+  const pickerResults = useMemo(() => {
+    if (!isIconPickerOpen) return [];
+    const allPacks: IconPackPrefix[] = ['azure', 'gcp', 'logos', 'builtin'];
+    const pool: AutocompleteIcon[] = [];
+    for (const p of allPacks) {
+      const items = loadedPacks[p] ?? iconPackCache[p];
+      if (items) pool.push(...items);
+    }
+    const q = iconPickerQuery.trim().toLowerCase();
+    const filtered = q
+      ? pool.filter(
+          (icon) =>
+            icon.syntax.toLowerCase().includes(q) || icon.name.toLowerCase().includes(q),
+        )
+      : pool;
+    return filtered.slice(0, 36);
+  }, [isIconPickerOpen, iconPickerQuery, loadedPacks]);
+
+  const safePickerIdx =
+    pickerResults.length > 0 ? Math.min(iconPickerIdx, pickerResults.length - 1) : 0;
+
+  const insertFromIconPicker = (icon: AutocompleteIcon) => {
+    const el = textareaRef.current;
+    const pos = el ? el.selectionStart : cursorPos;
+    const prevChar = pos > 0 ? code[pos - 1] : '';
+    const nextChar = pos < code.length ? code[pos] : '';
+    const token =
+      prevChar === '('
+        ? `${icon.syntax}${nextChar === ')' ? '' : ')'}`
+        : `(${icon.syntax})`;
+    const nextCode = code.slice(0, pos) + token + code.slice(pos);
+    const nextPos = pos + token.length;
+    setIsIconPickerOpen(false);
+    setIconPickerQuery('');
+    setIconPickerIdx(0);
+    commitChange(nextCode, nextPos, nextPos, true);
+    requestAnimationFrame(() => textareaRef.current?.focus());
+  };
+
+  useEffect(() => {
+    if (!isIconPickerOpen) return;
+    const raf = requestAnimationFrame(() => iconSearchInputRef.current?.focus());
+    return () => cancelAnimationFrame(raf);
+  }, [isIconPickerOpen]);
+
+  // Jump to requested line when clicking syntax error banner
+  const lastHandledJumpNonceRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!jumpRequest || !textareaRef.current) return;
+    if (lastHandledJumpNonceRef.current === jumpRequest.nonce) return;
+    lastHandledJumpNonceRef.current = jumpRequest.nonce;
+
+    const el = textareaRef.current;
+    const targetLine = Math.max(1, Math.min(lines.length, jumpRequest.line));
+    let offset = 0;
+    for (let i = 0; i < targetLine - 1; i++) {
+      offset += lines[i].length + 1;
+    }
+    const lineEnd = offset + (lines[targetLine - 1]?.length ?? 0);
+    el.focus();
+    el.setSelectionRange(offset, lineEnd);
+    const approxLineHeight = 22.75;
+    const nextScrollTop = Math.max(0, (targetLine - 1) * approxLineHeight - el.clientHeight / 3);
+    el.scrollTop = nextScrollTop;
+    if (highlightRef.current && lineNumberRef.current) {
+      highlightRef.current.scrollTop = nextScrollTop;
+      highlightRef.current.scrollLeft = el.scrollLeft;
+      lineNumberRef.current.scrollTop = nextScrollTop;
+    }
+  }, [jumpRequest, lines]);
 
   const syncCursor = (el: HTMLTextAreaElement) => {
     setCursorPos(el.selectionStart);
@@ -395,6 +476,11 @@ const Editor: React.FC<EditorProps> = ({ code, onChange }) => {
       if (keyLower === 'r' || keyLower === 'y' || (keyLower === 'z' && e.shiftKey)) {
         e.preventDefault();
         handleRedo();
+        return;
+      }
+      if (keyLower === 'k') {
+        e.preventDefault();
+        setIsIconPickerOpen((prev) => !prev);
         return;
       }
     }
@@ -524,16 +610,25 @@ const Editor: React.FC<EditorProps> = ({ code, onChange }) => {
             {lines.map((_, idx) => {
               const lineNum = idx + 1;
               const isActive = lineNum === activeLine;
+              const isError = errorLine === lineNum;
               return (
                 <div
                   key={lineNum}
-                  className={`select-none transition-colors duration-100 ${
-                    isActive
-                      ? 'text-zinc-900 dark:text-zinc-100 font-medium'
-                      : 'text-zinc-400 dark:text-zinc-500'
+                  className={`select-none transition-colors duration-100 flex items-center justify-end gap-1 ${
+                    isError
+                      ? 'text-red-600 dark:text-red-400 font-semibold'
+                      : isActive
+                        ? 'text-zinc-900 dark:text-zinc-100 font-medium'
+                        : 'text-zinc-400 dark:text-zinc-500'
                   }`}
                 >
-                  {lineNum}
+                  {isError && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-red-500 dark:bg-red-400 flex-shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{lineNum}</span>
                 </div>
               );
             })}
@@ -554,18 +649,25 @@ const Editor: React.FC<EditorProps> = ({ code, onChange }) => {
             }}
           >
             {code ? (
-              lines.map((line, idx) => (
-                <div
-                  key={idx}
-                  className={
-                    idx + 1 === activeLine
-                      ? 'bg-zinc-950/[0.03] dark:bg-white/[0.03] -mx-4 px-4'
-                      : ''
-                  }
-                >
-                  {highlightMermaidLine(line, idx)}
-                </div>
-              ))
+              lines.map((line, idx) => {
+                const lineNum = idx + 1;
+                const isError = errorLine === lineNum;
+                const isActive = lineNum === activeLine;
+                return (
+                  <div
+                    key={idx}
+                    className={
+                      isError
+                        ? 'bg-red-500/[0.08] dark:bg-red-500/[0.14] -mx-4 px-4'
+                        : isActive
+                          ? 'bg-zinc-950/[0.03] dark:bg-white/[0.03] -mx-4 px-4'
+                          : ''
+                    }
+                  >
+                    {highlightMermaidLine(line, idx)}
+                  </div>
+                );
+              })
             ) : (
               <div className="text-zinc-400 dark:text-zinc-500">Enter Mermaid syntax</div>
             )}
@@ -645,6 +747,100 @@ const Editor: React.FC<EditorProps> = ({ code, onChange }) => {
               })}
             </div>
           )}
+          {/* Discoverable Icon Picker Popover */}
+          {isIconPickerOpen && (
+            <div
+              role="dialog"
+              aria-label={t.insertIconTitle}
+              className="absolute bottom-3 right-3 left-3 sm:left-auto sm:w-80 bg-white dark:bg-[#21232c] border border-zinc-950/10 dark:border-white/[0.09] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] z-30 flex flex-col max-h-64 overflow-hidden animate-scale-in"
+            >
+              <div className="p-2 border-b border-zinc-950/10 dark:border-white/[0.08] flex items-center gap-1.5">
+                <div className="relative flex-1 flex items-center">
+                  <Search
+                    className="w-3.5 h-3.5 absolute left-2.5 text-zinc-400 dark:text-zinc-500 pointer-events-none"
+                    strokeWidth={1.5}
+                  />
+                  <input
+                    ref={iconSearchInputRef}
+                    type="text"
+                    value={iconPickerQuery}
+                    onChange={(e) => {
+                      setIconPickerQuery(e.target.value);
+                      setIconPickerIdx(0);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        e.preventDefault();
+                        setIsIconPickerOpen(false);
+                        textareaRef.current?.focus();
+                      } else if (e.key === 'ArrowDown' && pickerResults.length > 0) {
+                        e.preventDefault();
+                        setIconPickerIdx((prev) => (prev + 1) % pickerResults.length);
+                      } else if (e.key === 'ArrowUp' && pickerResults.length > 0) {
+                        e.preventDefault();
+                        setIconPickerIdx(
+                          (prev) => (prev - 1 + pickerResults.length) % pickerResults.length,
+                        );
+                      } else if (e.key === 'Enter' && pickerResults[safePickerIdx]) {
+                        e.preventDefault();
+                        insertFromIconPicker(pickerResults[safePickerIdx]);
+                      }
+                    }}
+                    placeholder={t.searchIconsShort}
+                    aria-label={t.searchIconsShort}
+                    className="w-full h-7 pl-8 pr-2 text-xs bg-zinc-50 dark:bg-[#16171d] text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 rounded-lg border border-zinc-950/10 dark:border-white/[0.08] focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsIconPickerOpen(false);
+                    textareaRef.current?.focus();
+                  }}
+                  aria-label={t.closeDialog}
+                  className="h-7 w-7 inline-flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-[#2b2e3b] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </button>
+              </div>
+              <div role="listbox" className="p-1 overflow-y-auto flex-1">
+                {pickerResults.length === 0 ? (
+                  <div className="px-3 py-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                    {t.docsNoResults}
+                  </div>
+                ) : (
+                  pickerResults.map((icon, idx) => {
+                    const isSelected = idx === safePickerIdx;
+                    return (
+                      <button
+                        key={icon.syntax}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          insertFromIconPicker(icon);
+                        }}
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-mono rounded-lg transition-colors duration-100 cursor-pointer text-left ${
+                          isSelected
+                            ? 'bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                            : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#2b2e3b]'
+                        }`}
+                      >
+                        <svg
+                          viewBox={icon.viewBox}
+                          className="w-4 h-4 flex-shrink-0"
+                          aria-hidden="true"
+                          dangerouslySetInnerHTML={{ __html: icon.body }}
+                        />
+                        <span className="truncate">{icon.syntax}</span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -659,7 +855,22 @@ const Editor: React.FC<EditorProps> = ({ code, onChange }) => {
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setIsIconPickerOpen((prev) => !prev)}
+            aria-pressed={isIconPickerOpen}
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium transition-colors duration-150 cursor-pointer ${
+              isIconPickerOpen
+                ? 'bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-[#272a35]'
+            }`}
+            title={t.insertIconTitle}
+          >
+            <Shapes className="w-3 h-3" strokeWidth={1.5} />
+            <span>{t.insertIcon}</span>
+          </button>
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}

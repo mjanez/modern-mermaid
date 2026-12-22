@@ -188,6 +188,40 @@ export interface Translation {
   docsTypeQuadrantDesc: string;
   docsTypeXyDesc: string;
   docsTypeArchDesc: string;
+  docsTypeJourneyDesc: string;
+  docsTypeSankeyDesc: string;
+  docsTypeKanbanDesc: string;
+  docsTypeBlockDesc: string;
+  docsTypeC4Desc: string;
+  docsTypeRadarDesc: string;
+  docsTypeAgentflowDesc: string;
+  docsTypeWardleyDesc: string;
+  docsTypeIshikawaDesc: string;
+
+  // Extended UX & Accessibility
+  searchExamples: string;
+  noExamplesFound: string;
+  confirmReplaceExampleTitle: string;
+  confirmReplaceExampleMessage: string;
+  lightThemes: string;
+  darkThemes: string;
+  copyCode: string;
+  copyCodeDesc: string;
+  copyMarkdown: string;
+  copyMarkdownDesc: string;
+  codeCopied: string;
+  exportMmd: string;
+  exportMmdDesc: string;
+  insertIcon: string;
+  insertIconTitle: string;
+  searchIconsShort: string;
+  jumpToLine: string;
+  syntaxErrorTitle: string;
+  copyFailed: string;
+  toggleDarkMode: string;
+  githubRepo: string;
+  closeDialog: string;
+  resizePanels: string;
 
   // Dialog
   confirm: string;
