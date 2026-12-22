@@ -136,9 +136,6 @@ const inlineTextColors = (svgElement: SVGSVGElement) => {
       el.style.setProperty('color', color, 'important');
       el.style.setProperty('-webkit-text-fill-color', color, 'important');
     }
-    if (textColor && textColor !== 'none') {
-      el.querySelectorAll('text, tspan').forEach((child) => child.setAttribute('fill', textColor));
-    }
   });
   svgElement.querySelectorAll('foreignObject').forEach((fo) => {
     const { color } = window.getComputedStyle(fo);
