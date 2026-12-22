@@ -1,0 +1,271 @@
+{
+  "categories": {
+    "architecture": "架構圖",
+    "flowchart": "流程圖",
+    "sequence": "時序圖",
+    "class": "類別圖",
+    "state": "狀態圖",
+    "er": "實體關係圖",
+    "gantt": "甘特圖",
+    "pie": "圓餅圖",
+    "git": "Git 圖",
+    "chart": "折線圖與柱狀圖"
+  },
+  "items": {
+    "architecture-cloud": {
+      "name": "雲端資料平台（Azure & GCP）",
+      "labels": {
+        "tenant": "租戶 · 存取與 CI",
+        "project": "專案訂閱",
+        "platform": "rg-platform",
+        "external": "外部資料來源",
+        "integrations": "資料分析整合",
+        "users": "使用者",
+        "entra": "Entra ID · SSO",
+        "runner": "Docker Runner",
+        "ingress": "應用程式閘道 · TLS",
+        "app": "容器應用程式",
+        "raw": "原始儲存桶 · Blob",
+        "kv": "金鑰保存庫",
+        "acr": "容器登錄",
+        "logs": "記錄分析",
+        "pe": "私人端點",
+        "extSource": "外部 ERP 資料庫",
+        "curated": "精選儲存桶 · GCS"
+      }
+    },
+    "architecture-microservices": {
+      "name": "微服務 Web 架構",
+      "labels": {
+        "api": "雲端 API",
+        "client": "Web 用戶端",
+        "gateway": "API 閘道",
+        "auth": "驗證服務",
+        "orders": "訂單服務",
+        "db": "主資料庫",
+        "storage": "物件儲存"
+      }
+    },
+    "flowchart-login": {
+      "name": "用戶登入流程",
+      "labels": {
+        "start": "開始",
+        "input": "輸入使用者名稱和密碼",
+        "validate": "驗證資訊",
+        "valid": "有效",
+        "checkDb": "檢查資料庫",
+        "invalid": "無效",
+        "error1": "顯示錯誤訊息",
+        "match": "匹配成功?",
+        "yes": "是",
+        "success": "登入成功",
+        "no": "否",
+        "error2": "使用者名稱或密碼錯誤",
+        "dashboard": "跳轉到儀表板",
+        "end": "結束"
+      }
+    },
+    "flowchart-simple": {
+      "name": "簡單決策樹",
+      "labels": {
+        "start": "開始",
+        "working": "工作正常嗎?",
+        "yes": "是",
+        "great": "太好了!",
+        "no": "否",
+        "debug": "除錯",
+        "fix": "修復問題",
+        "end": "結束"
+      }
+    },
+    "sequence-payment": {
+      "name": "線上支付流程",
+      "labels": {
+        "user": "使用者",
+        "website": "網站",
+        "gateway": "支付閘道",
+        "bank": "銀行",
+        "checkout": "選擇商品並結帳",
+        "showPage": "顯示支付頁面",
+        "enterInfo": "輸入支付資訊",
+        "sendRequest": "發送支付請求",
+        "verifyInfo": "驗證支付資訊",
+        "altSuccess": "支付成功",
+        "authSuccess": "授權成功",
+        "confirmed": "支付確認",
+        "showSuccess": "顯示支付成功",
+        "altFailed": "支付失敗",
+        "authFailed": "授權失敗",
+        "paymentFailed": "支付失敗",
+        "showError": "顯示錯誤訊息"
+      }
+    },
+    "sequence-api": {
+      "name": "API 認證流程",
+      "labels": {
+        "user": "使用者",
+        "client": "客戶端",
+        "database": "資料庫",
+        "enterCredentials": "輸入憑證",
+        "queryUser": "查詢使用者",
+        "userData": "使用者資料",
+        "altValid": "憑證有效",
+        "generateJwt": "生成JWT令牌",
+        "okToken": "200 OK + 令牌",
+        "loginSuccess": "登入成功",
+        "altInvalid": "憑證無效",
+        "unauthorized": "401 未授權",
+        "showError": "顯示錯誤"
+      }
+    },
+    "class-ecommerce": {
+      "name": "電商系統",
+      "labels": {
+        "userClass": "使用者",
+        "userId": "使用者ID",
+        "username": "使用者名稱",
+        "email": "郵箱",
+        "login": "登入",
+        "register": "註冊",
+        "updateProfile": "更新資料",
+        "productClass": "商品",
+        "productId": "商品ID",
+        "productName": "名稱",
+        "price": "價格",
+        "stock": "庫存",
+        "updateStock": "更新庫存",
+        "getDetails": "獲取詳情",
+        "orderClass": "訂單",
+        "orderId": "訂單ID",
+        "createdAt": "建立時間",
+        "total": "總金額",
+        "status": "狀態",
+        "createOrder": "建立訂單",
+        "cancelOrder": "取消訂單",
+        "cartClass": "購物車",
+        "cartId": "購物車ID",
+        "addProduct": "新增商品",
+        "removeProduct": "移除商品",
+        "clear": "清空",
+        "calculateTotal": "計算總價",
+        "places": "擁有",
+        "owns": "擁有",
+        "contains": "包含"
+      }
+    },
+    "state-order": {
+      "name": "訂單狀態機",
+      "labels": {
+        "created": "已建立",
+        "createOrder": "建立訂單",
+        "paid": "已支付",
+        "paymentSuccess": "支付成功",
+        "cancelled": "已取消",
+        "cancelOrder": "取消訂單",
+        "processing": "處理中",
+        "startProcessing": "開始處理",
+        "shipped": "已發貨",
+        "shipItems": "發貨",
+        "delivered": "已送達",
+        "confirmDelivery": "確認送達",
+        "cancelRequest": "取消請求",
+        "returned": "已退貨",
+        "returnRequest": "退貨請求"
+      }
+    },
+    "er-blog": {
+      "name": "部落格資料庫架構",
+      "labels": {
+        "userEntity": "使用者",
+        "postEntity": "文章",
+        "commentEntity": "評論",
+        "categoryEntity": "分類",
+        "tagEntity": "標籤",
+        "writes": "撰寫",
+        "makes": "發表",
+        "has": "包含",
+        "belongsTo": "屬於",
+        "hasTag": "擁有",
+        "userId": "使用者ID",
+        "username": "使用者名稱",
+        "email": "郵箱",
+        "createdAt": "建立時間",
+        "postId": "文章ID",
+        "categoryId": "分類ID",
+        "title": "標題",
+        "content": "內容",
+        "publishedAt": "發布時間",
+        "commentId": "評論ID",
+        "name": "名稱",
+        "tagId": "標籤ID"
+      }
+    },
+    "gantt-project": {
+      "name": "專案時間線",
+      "labels": {
+        "title": "專案開發時間線",
+        "planning": "規劃階段",
+        "requirements": "需求分析",
+        "mockups": "設計原型",
+        "development": "開發階段",
+        "backendApi": "後端API開發",
+        "frontendUi": "前端UI開發",
+        "integration": "系統整合",
+        "testing": "測試階段",
+        "unitTesting": "單元測試",
+        "integrationTesting": "整合測試",
+        "deployment": "部署階段",
+        "productionDeploy": "生產環境部署"
+      }
+    },
+    "pie-market": {
+      "name": "市場份額",
+      "labels": {
+        "title": "市場份額分佈",
+        "companyA": "公司A",
+        "companyB": "公司B",
+        "companyC": "公司C",
+        "companyD": "公司D",
+        "others": "其他"
+      }
+    },
+    "git-workflow": {
+      "name": "Git 工作流程",
+      "labels": {
+        "initialCommit": "初始提交",
+        "featureA": "新增功能A",
+        "featureB": "新增功能B",
+        "release1": "發布v1.0",
+        "fixBug": "修復關鍵bug",
+        "release101": "發布v1.0.1"
+      }
+    },
+    "chart-line": {
+      "name": "折線圖 - 銷售趨勢",
+      "labels": {
+        "title": "月度銷售趨勢",
+        "xAxis": "\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\", \"7月\", \"8月\", \"9月\", \"10月\", \"11月\", \"12月\"",
+        "yAxis": "銷售額 (千美元)"
+      }
+    },
+    "chart-bar": {
+      "name": "柱狀圖 - 季度收入",
+      "labels": {
+        "title": "季度收入對比",
+        "xAxis": "\"第一季度\", \"第二季度\", \"第三季度\", \"第四季度\"",
+        "yAxis": "收入 (百萬美元)"
+      }
+    },
+    "chart-multi": {
+      "name": "多系列圖表 - 產品對比",
+      "labels": {
+        "title": "產品銷量對比",
+        "xAxis": "\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\"",
+        "yAxis": "銷量",
+        "productA": "產品A",
+        "productB": "產品B",
+        "productC": "產品C"
+      }
+    }
+  }
+}

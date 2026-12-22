@@ -1,0 +1,271 @@
+{
+  "categories": {
+    "architecture": "Architecture Diagram",
+    "flowchart": "Flowchart",
+    "sequence": "Sequence Diagram",
+    "class": "Class Diagram",
+    "state": "State Diagram",
+    "er": "ER Diagram",
+    "gantt": "Gantt Chart",
+    "pie": "Pie Chart",
+    "git": "Git Graph",
+    "chart": "Line & Bar Charts"
+  },
+  "items": {
+    "architecture-cloud": {
+      "name": "Cloud Data Platform (Azure & GCP)",
+      "labels": {
+        "tenant": "Tenant · Access & CI",
+        "project": "Project Subscription",
+        "platform": "rg-platform",
+        "external": "External Data Source",
+        "integrations": "Analytics Integrations",
+        "users": "Users",
+        "entra": "Entra ID · SSO",
+        "runner": "Docker Runner",
+        "ingress": "App Gateway · TLS",
+        "app": "Container Apps",
+        "raw": "Raw Bucket · Blob",
+        "kv": "Key Vault",
+        "acr": "Container Registry",
+        "logs": "Log Analytics",
+        "pe": "Private Endpoint",
+        "extSource": "External ERP · DB",
+        "curated": "Curated Bucket · GCS"
+      }
+    },
+    "architecture-microservices": {
+      "name": "Microservices Web Architecture",
+      "labels": {
+        "api": "Cloud API",
+        "client": "Web Client",
+        "gateway": "API Gateway",
+        "auth": "Auth Service",
+        "orders": "Orders Service",
+        "db": "Primary DB",
+        "storage": "Object Storage"
+      }
+    },
+    "flowchart-login": {
+      "name": "User Login Flow",
+      "labels": {
+        "start": "Start",
+        "input": "Enter Username & Password",
+        "validate": "Validate Info",
+        "valid": "Valid",
+        "checkDb": "Check Database",
+        "invalid": "Invalid",
+        "error1": "Display Error",
+        "match": "Match Found?",
+        "yes": "Yes",
+        "success": "Login Success",
+        "no": "No",
+        "error2": "Invalid Credentials",
+        "dashboard": "Go to Dashboard",
+        "end": "End"
+      }
+    },
+    "flowchart-simple": {
+      "name": "Simple Decision Tree",
+      "labels": {
+        "start": "Start",
+        "working": "Is it working?",
+        "yes": "Yes",
+        "great": "Great!",
+        "no": "No",
+        "debug": "Debug",
+        "fix": "Fix issue",
+        "end": "End"
+      }
+    },
+    "sequence-payment": {
+      "name": "Online Payment Process",
+      "labels": {
+        "user": "User",
+        "website": "Website",
+        "gateway": "PaymentGateway",
+        "bank": "Bank",
+        "checkout": "Select items & checkout",
+        "showPage": "Show payment page",
+        "enterInfo": "Enter payment info",
+        "sendRequest": "Send payment request",
+        "verifyInfo": "Verify payment info",
+        "altSuccess": "Payment successful",
+        "authSuccess": "Authorization success",
+        "confirmed": "Payment confirmed",
+        "showSuccess": "Show success message",
+        "altFailed": "Payment failed",
+        "authFailed": "Authorization failed",
+        "paymentFailed": "Payment failed",
+        "showError": "Show error message"
+      }
+    },
+    "sequence-api": {
+      "name": "API Authentication",
+      "labels": {
+        "user": "User",
+        "client": "Client",
+        "database": "Database",
+        "enterCredentials": "Enter credentials",
+        "queryUser": "Query user",
+        "userData": "User data",
+        "altValid": "Valid credentials",
+        "generateJwt": "Generate JWT token",
+        "okToken": "200 OK + Token",
+        "loginSuccess": "Login successful",
+        "altInvalid": "Invalid credentials",
+        "unauthorized": "401 Unauthorized",
+        "showError": "Show error"
+      }
+    },
+    "class-ecommerce": {
+      "name": "E-commerce System",
+      "labels": {
+        "userClass": "User",
+        "userId": "userId",
+        "username": "username",
+        "email": "email",
+        "login": "login",
+        "register": "register",
+        "updateProfile": "updateProfile",
+        "productClass": "Product",
+        "productId": "productId",
+        "productName": "name",
+        "price": "price",
+        "stock": "stock",
+        "updateStock": "updateStock",
+        "getDetails": "getDetails",
+        "orderClass": "Order",
+        "orderId": "orderId",
+        "createdAt": "createdAt",
+        "total": "total",
+        "status": "status",
+        "createOrder": "createOrder",
+        "cancelOrder": "cancelOrder",
+        "cartClass": "Cart",
+        "cartId": "cartId",
+        "addProduct": "addProduct",
+        "removeProduct": "removeProduct",
+        "clear": "clear",
+        "calculateTotal": "calculateTotal",
+        "places": "places",
+        "owns": "owns",
+        "contains": "contains"
+      }
+    },
+    "state-order": {
+      "name": "Order State Machine",
+      "labels": {
+        "created": "Created",
+        "createOrder": "Create Order",
+        "paid": "Paid",
+        "paymentSuccess": "Payment Success",
+        "cancelled": "Cancelled",
+        "cancelOrder": "Cancel Order",
+        "processing": "Processing",
+        "startProcessing": "Start Processing",
+        "shipped": "Shipped",
+        "shipItems": "Ship Items",
+        "delivered": "Delivered",
+        "confirmDelivery": "Confirm Delivery",
+        "cancelRequest": "Cancel Request",
+        "returned": "Returned",
+        "returnRequest": "Return Request"
+      }
+    },
+    "er-blog": {
+      "name": "Blog Database Schema",
+      "labels": {
+        "userEntity": "USER",
+        "postEntity": "POST",
+        "commentEntity": "COMMENT",
+        "categoryEntity": "CATEGORY",
+        "tagEntity": "TAG",
+        "writes": "writes",
+        "makes": "makes",
+        "has": "has",
+        "belongsTo": "belongs_to",
+        "hasTag": "has",
+        "userId": "user_id",
+        "username": "username",
+        "email": "email",
+        "createdAt": "created_at",
+        "postId": "post_id",
+        "categoryId": "category_id",
+        "title": "title",
+        "content": "content",
+        "publishedAt": "published_at",
+        "commentId": "comment_id",
+        "name": "name",
+        "tagId": "tag_id"
+      }
+    },
+    "gantt-project": {
+      "name": "Project Timeline",
+      "labels": {
+        "title": "Project Development Timeline",
+        "planning": "Planning",
+        "requirements": "Requirements Analysis",
+        "mockups": "Design Mockups",
+        "development": "Development",
+        "backendApi": "Backend API",
+        "frontendUi": "Frontend UI",
+        "integration": "Integration",
+        "testing": "Testing",
+        "unitTesting": "Unit Testing",
+        "integrationTesting": "Integration Testing",
+        "deployment": "Deployment",
+        "productionDeploy": "Production Deployment"
+      }
+    },
+    "pie-market": {
+      "name": "Market Share",
+      "labels": {
+        "title": "Market Share Distribution",
+        "companyA": "Company A",
+        "companyB": "Company B",
+        "companyC": "Company C",
+        "companyD": "Company D",
+        "others": "Others"
+      }
+    },
+    "git-workflow": {
+      "name": "Git Workflow",
+      "labels": {
+        "initialCommit": "Initial commit",
+        "featureA": "Add feature A",
+        "featureB": "Add feature B",
+        "release1": "Release v1.0",
+        "fixBug": "Fix critical bug",
+        "release101": "Release v1.0.1"
+      }
+    },
+    "chart-line": {
+      "name": "Line Chart - Sales Trend",
+      "labels": {
+        "title": "Monthly Sales Trend",
+        "xAxis": "jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec",
+        "yAxis": "Revenue ($K)"
+      }
+    },
+    "chart-bar": {
+      "name": "Bar Chart - Quarterly Revenue",
+      "labels": {
+        "title": "Quarterly Revenue Comparison",
+        "xAxis": "Q1, Q2, Q3, Q4",
+        "yAxis": "Revenue ($M)"
+      }
+    },
+    "chart-multi": {
+      "name": "Multi-Series Chart - Product Comparison",
+      "labels": {
+        "title": "Product Sales Comparison",
+        "xAxis": "jan, feb, mar, apr, may, jun",
+        "yAxis": "Sales Units",
+        "productA": "Product A",
+        "productB": "Product B",
+        "productC": "Product C"
+      }
+    }
+  }
+}

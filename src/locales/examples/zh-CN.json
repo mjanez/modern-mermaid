@@ -1,0 +1,271 @@
+{
+  "categories": {
+    "architecture": "架构图",
+    "flowchart": "流程图",
+    "sequence": "时序图",
+    "class": "类图",
+    "state": "状态图",
+    "er": "实体关系图",
+    "gantt": "甘特图",
+    "pie": "饼图",
+    "git": "Git 图",
+    "chart": "折线图与柱状图"
+  },
+  "items": {
+    "architecture-cloud": {
+      "name": "云数据平台（Azure & GCP）",
+      "labels": {
+        "tenant": "租户 · 访问与 CI",
+        "project": "项目订阅",
+        "platform": "rg-platform",
+        "external": "外部数据源",
+        "integrations": "数据分析集成",
+        "users": "用户",
+        "entra": "Entra ID · 单点登录",
+        "runner": "Docker 构建器",
+        "ingress": "应用网关 · TLS",
+        "app": "容器应用",
+        "raw": "原始桶 · Blob",
+        "kv": "密钥保管库",
+        "acr": "容器镜像库",
+        "logs": "日志分析",
+        "pe": "专用终结点",
+        "extSource": "外部 ERP 数据库",
+        "curated": "精选桶 · GCS"
+      }
+    },
+    "architecture-microservices": {
+      "name": "微服务 Web 架构",
+      "labels": {
+        "api": "云端 API",
+        "client": "Web 客户端",
+        "gateway": "API 网关",
+        "auth": "认证服务",
+        "orders": "订单服务",
+        "db": "主数据库",
+        "storage": "对象存储"
+      }
+    },
+    "flowchart-login": {
+      "name": "用户登录流程",
+      "labels": {
+        "start": "开始",
+        "input": "输入用户名和密码",
+        "validate": "验证信息",
+        "valid": "有效",
+        "checkDb": "检查数据库",
+        "invalid": "无效",
+        "error1": "显示错误信息",
+        "match": "匹配成功?",
+        "yes": "是",
+        "success": "登录成功",
+        "no": "否",
+        "error2": "用户名或密码错误",
+        "dashboard": "跳转到仪表板",
+        "end": "结束"
+      }
+    },
+    "flowchart-simple": {
+      "name": "简单决策树",
+      "labels": {
+        "start": "开始",
+        "working": "工作正常吗?",
+        "yes": "是",
+        "great": "太好了!",
+        "no": "否",
+        "debug": "调试",
+        "fix": "修复问题",
+        "end": "结束"
+      }
+    },
+    "sequence-payment": {
+      "name": "在线支付流程",
+      "labels": {
+        "user": "用户",
+        "website": "网站",
+        "gateway": "支付网关",
+        "bank": "银行",
+        "checkout": "选择商品并结账",
+        "showPage": "显示支付页面",
+        "enterInfo": "输入支付信息",
+        "sendRequest": "发送支付请求",
+        "verifyInfo": "验证支付信息",
+        "altSuccess": "支付成功",
+        "authSuccess": "授权成功",
+        "confirmed": "支付确认",
+        "showSuccess": "显示支付成功",
+        "altFailed": "支付失败",
+        "authFailed": "授权失败",
+        "paymentFailed": "支付失败",
+        "showError": "显示错误信息"
+      }
+    },
+    "sequence-api": {
+      "name": "API 认证流程",
+      "labels": {
+        "user": "用户",
+        "client": "客户端",
+        "database": "数据库",
+        "enterCredentials": "输入凭证",
+        "queryUser": "查询用户",
+        "userData": "用户数据",
+        "altValid": "凭证有效",
+        "generateJwt": "生成JWT令牌",
+        "okToken": "200 OK + 令牌",
+        "loginSuccess": "登录成功",
+        "altInvalid": "凭证无效",
+        "unauthorized": "401 未授权",
+        "showError": "显示错误"
+      }
+    },
+    "class-ecommerce": {
+      "name": "电商系统",
+      "labels": {
+        "userClass": "用户",
+        "userId": "用户ID",
+        "username": "用户名",
+        "email": "邮箱",
+        "login": "登录",
+        "register": "注册",
+        "updateProfile": "更新资料",
+        "productClass": "商品",
+        "productId": "商品ID",
+        "productName": "名称",
+        "price": "价格",
+        "stock": "库存",
+        "updateStock": "更新库存",
+        "getDetails": "获取详情",
+        "orderClass": "订单",
+        "orderId": "订单ID",
+        "createdAt": "创建时间",
+        "total": "总金额",
+        "status": "状态",
+        "createOrder": "创建订单",
+        "cancelOrder": "取消订单",
+        "cartClass": "购物车",
+        "cartId": "购物车ID",
+        "addProduct": "添加商品",
+        "removeProduct": "移除商品",
+        "clear": "清空",
+        "calculateTotal": "计算总价",
+        "places": "拥有",
+        "owns": "拥有",
+        "contains": "包含"
+      }
+    },
+    "state-order": {
+      "name": "订单状态机",
+      "labels": {
+        "created": "已创建",
+        "createOrder": "创建订单",
+        "paid": "已支付",
+        "paymentSuccess": "支付成功",
+        "cancelled": "已取消",
+        "cancelOrder": "取消订单",
+        "processing": "处理中",
+        "startProcessing": "开始处理",
+        "shipped": "已发货",
+        "shipItems": "发货",
+        "delivered": "已送达",
+        "confirmDelivery": "确认送达",
+        "cancelRequest": "取消请求",
+        "returned": "已退货",
+        "returnRequest": "退货请求"
+      }
+    },
+    "er-blog": {
+      "name": "博客数据库架构",
+      "labels": {
+        "userEntity": "用户",
+        "postEntity": "文章",
+        "commentEntity": "评论",
+        "categoryEntity": "分类",
+        "tagEntity": "标签",
+        "writes": "撰写",
+        "makes": "发表",
+        "has": "包含",
+        "belongsTo": "属于",
+        "hasTag": "拥有",
+        "userId": "用户ID",
+        "username": "用户名",
+        "email": "邮箱",
+        "createdAt": "创建时间",
+        "postId": "文章ID",
+        "categoryId": "分类ID",
+        "title": "标题",
+        "content": "内容",
+        "publishedAt": "发布时间",
+        "commentId": "评论ID",
+        "name": "名称",
+        "tagId": "标签ID"
+      }
+    },
+    "gantt-project": {
+      "name": "项目时间线",
+      "labels": {
+        "title": "项目开发时间线",
+        "planning": "规划阶段",
+        "requirements": "需求分析",
+        "mockups": "设计原型",
+        "development": "开发阶段",
+        "backendApi": "后端API开发",
+        "frontendUi": "前端UI开发",
+        "integration": "系统集成",
+        "testing": "测试阶段",
+        "unitTesting": "单元测试",
+        "integrationTesting": "集成测试",
+        "deployment": "部署阶段",
+        "productionDeploy": "生产环境部署"
+      }
+    },
+    "pie-market": {
+      "name": "市场份额",
+      "labels": {
+        "title": "市场份额分布",
+        "companyA": "公司A",
+        "companyB": "公司B",
+        "companyC": "公司C",
+        "companyD": "公司D",
+        "others": "其他"
+      }
+    },
+    "git-workflow": {
+      "name": "Git 工作流",
+      "labels": {
+        "initialCommit": "初始提交",
+        "featureA": "添加功能A",
+        "featureB": "添加功能B",
+        "release1": "发布v1.0",
+        "fixBug": "修复关键bug",
+        "release101": "发布v1.0.1"
+      }
+    },
+    "chart-line": {
+      "name": "折线图 - 销售趋势",
+      "labels": {
+        "title": "月度销售趋势",
+        "xAxis": "\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\", \"7月\", \"8月\", \"9月\", \"10月\", \"11月\", \"12月\"",
+        "yAxis": "销售额 (千美元)"
+      }
+    },
+    "chart-bar": {
+      "name": "柱状图 - 季度收入",
+      "labels": {
+        "title": "季度收入对比",
+        "xAxis": "\"第一季度\", \"第二季度\", \"第三季度\", \"第四季度\"",
+        "yAxis": "收入 (百万美元)"
+      }
+    },
+    "chart-multi": {
+      "name": "多系列图表 - 产品对比",
+      "labels": {
+        "title": "产品销量对比",
+        "xAxis": "\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\"",
+        "yAxis": "销量",
+        "productA": "产品A",
+        "productB": "产品B",
+        "productC": "产品C"
+      }
+    }
+  }
+}

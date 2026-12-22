@@ -1,0 +1,271 @@
+{
+  "categories": {
+    "architecture": "Diagrama de Arquitetura",
+    "flowchart": "Fluxograma",
+    "sequence": "Diagrama de Sequência",
+    "class": "Diagrama de Classes",
+    "state": "Diagrama de Estados",
+    "er": "Diagrama ER",
+    "gantt": "Gráfico de Gantt",
+    "pie": "Gráfico de Pizza",
+    "git": "Gráfico Git",
+    "chart": "Gráficos de Linhas e Barras"
+  },
+  "items": {
+    "architecture-cloud": {
+      "name": "Plataforma Cloud de Dados (Azure & GCP)",
+      "labels": {
+        "tenant": "Tenant · acesso e CI",
+        "project": "Assinatura do projeto",
+        "platform": "rg-plataforma",
+        "external": "Fonte de dados externa",
+        "integrations": "Integrações analíticas",
+        "users": "Usuários",
+        "entra": "Entra ID · SSO",
+        "runner": "Runner Docker",
+        "ingress": "App Gateway · TLS",
+        "app": "Container Apps",
+        "raw": "Bucket Raw · Blob",
+        "kv": "Key Vault",
+        "acr": "Container Registry",
+        "logs": "Log Analytics",
+        "pe": "Private Endpoint",
+        "extSource": "ERP · BD externo",
+        "curated": "Bucket Curated · GCS"
+      }
+    },
+    "architecture-microservices": {
+      "name": "Arquitetura Web de Microsserviços",
+      "labels": {
+        "api": "API na Nuvem",
+        "client": "Cliente Web",
+        "gateway": "API Gateway",
+        "auth": "Serviço Auth",
+        "orders": "Serviço Pedidos",
+        "db": "Banco Principal",
+        "storage": "Armazenamento"
+      }
+    },
+    "flowchart-login": {
+      "name": "Fluxo de login do usuário",
+      "labels": {
+        "start": "Início",
+        "input": "Inserir Usuário e Senha",
+        "validate": "Validar Informação",
+        "valid": "Válido",
+        "checkDb": "Verificar Banco de Dados",
+        "invalid": "Inválido",
+        "error1": "Mostrar Erro",
+        "match": "Correspondência?",
+        "yes": "Sim",
+        "success": "Login Bem-sucedido",
+        "no": "Não",
+        "error2": "Credenciais Inválidas",
+        "dashboard": "Ir para o Painel",
+        "end": "Fim"
+      }
+    },
+    "flowchart-simple": {
+      "name": "Árvore de decisão simples",
+      "labels": {
+        "start": "Início",
+        "working": "Está funcionando?",
+        "yes": "Sim",
+        "great": "Ótimo!",
+        "no": "Não",
+        "debug": "Depurar",
+        "fix": "Corrigir problema",
+        "end": "Fim"
+      }
+    },
+    "sequence-payment": {
+      "name": "Processo de pagamento online",
+      "labels": {
+        "user": "Usuário",
+        "website": "Site",
+        "gateway": "Gateway de Pagamento",
+        "bank": "Banco",
+        "checkout": "Selecionar itens e finalizar",
+        "showPage": "Mostrar página de pagamento",
+        "enterInfo": "Inserir informações de pagamento",
+        "sendRequest": "Enviar solicitação de pagamento",
+        "verifyInfo": "Verificar informações de pagamento",
+        "altSuccess": "Pagamento bem-sucedido",
+        "authSuccess": "Autorização bem-sucedida",
+        "confirmed": "Pagamento confirmado",
+        "showSuccess": "Mostrar mensagem de sucesso",
+        "altFailed": "Pagamento falhado",
+        "authFailed": "Autorização falhada",
+        "paymentFailed": "Pagamento falhado",
+        "showError": "Mostrar mensagem de erro"
+      }
+    },
+    "sequence-api": {
+      "name": "Autenticação de API",
+      "labels": {
+        "user": "Usuário",
+        "client": "Cliente",
+        "database": "Banco de Dados",
+        "enterCredentials": "Inserir credenciais",
+        "queryUser": "Consultar usuário",
+        "userData": "Dados do usuário",
+        "altValid": "Credenciais válidas",
+        "generateJwt": "Gerar token JWT",
+        "okToken": "200 OK + Token",
+        "loginSuccess": "Login bem-sucedido",
+        "altInvalid": "Credenciais inválidas",
+        "unauthorized": "401 Não autorizado",
+        "showError": "Mostrar erro"
+      }
+    },
+    "class-ecommerce": {
+      "name": "Sistema de comércio eletrônico",
+      "labels": {
+        "userClass": "Usuario",
+        "userId": "usuarioId",
+        "username": "nomeUsuario",
+        "email": "email",
+        "login": "fazerLogin",
+        "register": "registrar",
+        "updateProfile": "atualizarPerfil",
+        "productClass": "Produto",
+        "productId": "produtoId",
+        "productName": "nome",
+        "price": "preco",
+        "stock": "estoque",
+        "updateStock": "atualizarEstoque",
+        "getDetails": "obterDetalhes",
+        "orderClass": "Pedido",
+        "orderId": "pedidoId",
+        "createdAt": "dataCriacao",
+        "total": "total",
+        "status": "status",
+        "createOrder": "criarPedido",
+        "cancelOrder": "cancelarPedido",
+        "cartClass": "Carrinho",
+        "cartId": "carrinhoId",
+        "addProduct": "adicionarProduto",
+        "removeProduct": "removerProduto",
+        "clear": "limpar",
+        "calculateTotal": "calcularTotal",
+        "places": "faz",
+        "owns": "possui",
+        "contains": "contém"
+      }
+    },
+    "state-order": {
+      "name": "Máquina de estados de pedido",
+      "labels": {
+        "created": "Criado",
+        "createOrder": "Criar Pedido",
+        "paid": "Pago",
+        "paymentSuccess": "Pagamento Bem-sucedido",
+        "cancelled": "Cancelado",
+        "cancelOrder": "Cancelar Pedido",
+        "processing": "Processando",
+        "startProcessing": "Iniciar Processamento",
+        "shipped": "Enviado",
+        "shipItems": "Enviar Itens",
+        "delivered": "Entregue",
+        "confirmDelivery": "Confirmar Entrega",
+        "cancelRequest": "Solicitação de Cancelamento",
+        "returned": "Devolvido",
+        "returnRequest": "Solicitação de Devolução"
+      }
+    },
+    "er-blog": {
+      "name": "Esquema de banco de dados de blog",
+      "labels": {
+        "userEntity": "USUARIO",
+        "postEntity": "PUBLICACAO",
+        "commentEntity": "COMENTARIO",
+        "categoryEntity": "CATEGORIA",
+        "tagEntity": "TAG",
+        "writes": "escreve",
+        "makes": "faz",
+        "has": "tem",
+        "belongsTo": "pertence_a",
+        "hasTag": "tem",
+        "userId": "user_id",
+        "username": "nomeUsuario",
+        "email": "email",
+        "createdAt": "data_criacao",
+        "postId": "post_id",
+        "categoryId": "category_id",
+        "title": "titulo",
+        "content": "conteudo",
+        "publishedAt": "data_publicacao",
+        "commentId": "comment_id",
+        "name": "nome",
+        "tagId": "tag_id"
+      }
+    },
+    "gantt-project": {
+      "name": "Linha do tempo do projeto",
+      "labels": {
+        "title": "Cronograma de Desenvolvimento do Projeto",
+        "planning": "Planejamento",
+        "requirements": "Análise de Requisitos",
+        "mockups": "Design de Mockups",
+        "development": "Desenvolvimento",
+        "backendApi": "API Backend",
+        "frontendUi": "UI Frontend",
+        "integration": "Integração",
+        "testing": "Testes",
+        "unitTesting": "Testes Unitários",
+        "integrationTesting": "Testes de Integração",
+        "deployment": "Implantação",
+        "productionDeploy": "Implantação em Produção"
+      }
+    },
+    "pie-market": {
+      "name": "Participação de mercado",
+      "labels": {
+        "title": "Distribuição de Participação de Mercado",
+        "companyA": "Empresa A",
+        "companyB": "Empresa B",
+        "companyC": "Empresa C",
+        "companyD": "Empresa D",
+        "others": "Outros"
+      }
+    },
+    "git-workflow": {
+      "name": "Fluxo de trabalho Git",
+      "labels": {
+        "initialCommit": "Commit inicial",
+        "featureA": "Adicionar função A",
+        "featureB": "Adicionar função B",
+        "release1": "Lançamento v1.0",
+        "fixBug": "Corrigir bug crítico",
+        "release101": "Lançamento v1.0.1"
+      }
+    },
+    "chart-line": {
+      "name": "Gráfico de Linhas - Tendência de Vendas",
+      "labels": {
+        "title": "Tendência de Vendas Mensais",
+        "xAxis": "jan, fev, mar, abr, mai, jun, jul, ago, set, out, nov, dez",
+        "yAxis": "Vendas ($K)"
+      }
+    },
+    "chart-bar": {
+      "name": "Gráfico de Barras - Receita Trimestral",
+      "labels": {
+        "title": "Comparação de Receita Trimestral",
+        "xAxis": "T1, T2, T3, T4",
+        "yAxis": "Receita ($M)"
+      }
+    },
+    "chart-multi": {
+      "name": "Gráfico Multi-Séries - Comparação de Produtos",
+      "labels": {
+        "title": "Comparação de Vendas de Produtos",
+        "xAxis": "jan, fev, mar, abr, mai, jun",
+        "yAxis": "Unidades Vendidas",
+        "productA": "Produto A",
+        "productB": "Produto B",
+        "productC": "Produto C"
+      }
+    }
+  }
+}

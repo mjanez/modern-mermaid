@@ -1,0 +1,271 @@
+{
+  "categories": {
+    "architecture": "アーキテクチャ図",
+    "flowchart": "フローチャート",
+    "sequence": "シーケンス図",
+    "class": "クラス図",
+    "state": "ステート図",
+    "er": "ER図",
+    "gantt": "ガントチャート",
+    "pie": "円グラフ",
+    "git": "Git グラフ",
+    "chart": "折れ線・棒グラフ"
+  },
+  "items": {
+    "architecture-cloud": {
+      "name": "クラウドデータ基盤 (Azure & GCP)",
+      "labels": {
+        "tenant": "テナント · 認証とCI",
+        "project": "プロジェクトサブスクリプション",
+        "platform": "rg-platform",
+        "external": "外部データソース",
+        "integrations": "分析連携",
+        "users": "ユーザー",
+        "entra": "Entra ID · SSO",
+        "runner": "Docker ランナー",
+        "ingress": "App Gateway · TLS",
+        "app": "Container Apps",
+        "raw": "Raw バケット · Blob",
+        "kv": "Key Vault",
+        "acr": "Container Registry",
+        "logs": "Log Analytics",
+        "pe": "Private Endpoint",
+        "extSource": "外部 ERP · DB",
+        "curated": "Curated バケット · GCS"
+      }
+    },
+    "architecture-microservices": {
+      "name": "マイクロサービス Web アーキテクチャ",
+      "labels": {
+        "api": "クラウド API",
+        "client": "Web クライアント",
+        "gateway": "API ゲートウェイ",
+        "auth": "認証サービス",
+        "orders": "注文サービス",
+        "db": "メイン DB",
+        "storage": "オブジェクトストレージ"
+      }
+    },
+    "flowchart-login": {
+      "name": "ユーザーログインフロー",
+      "labels": {
+        "start": "スタート",
+        "input": "ユーザー名とパスワードを入力",
+        "validate": "情報を検証",
+        "valid": "有効",
+        "checkDb": "データベースを確認",
+        "invalid": "無効",
+        "error1": "エラーを表示",
+        "match": "一致?",
+        "yes": "はい",
+        "success": "ログイン成功",
+        "no": "いいえ",
+        "error2": "認証情報が無効",
+        "dashboard": "ダッシュボードへ",
+        "end": "終了"
+      }
+    },
+    "flowchart-simple": {
+      "name": "シンプル判断ツリー",
+      "labels": {
+        "start": "スタート",
+        "working": "動作していますか?",
+        "yes": "はい",
+        "great": "素晴らしい!",
+        "no": "いいえ",
+        "debug": "デバッグ",
+        "fix": "問題を修正",
+        "end": "終了"
+      }
+    },
+    "sequence-payment": {
+      "name": "オンライン決済プロセス",
+      "labels": {
+        "user": "ユーザー",
+        "website": "ウェブサイト",
+        "gateway": "決済ゲートウェイ",
+        "bank": "銀行",
+        "checkout": "商品を選択してチェックアウト",
+        "showPage": "決済ページを表示",
+        "enterInfo": "決済情報を入力",
+        "sendRequest": "決済リクエストを送信",
+        "verifyInfo": "決済情報を確認",
+        "altSuccess": "決済成功",
+        "authSuccess": "承認成功",
+        "confirmed": "決済確認",
+        "showSuccess": "成功メッセージを表示",
+        "altFailed": "決済失敗",
+        "authFailed": "承認失敗",
+        "paymentFailed": "決済失敗",
+        "showError": "エラーメッセージを表示"
+      }
+    },
+    "sequence-api": {
+      "name": "API認証",
+      "labels": {
+        "user": "ユーザー",
+        "client": "クライアント",
+        "database": "データベース",
+        "enterCredentials": "認証情報を入力",
+        "queryUser": "ユーザーを照会",
+        "userData": "ユーザーデータ",
+        "altValid": "認証情報が有効",
+        "generateJwt": "JWTトークンを生成",
+        "okToken": "200 OK + トークン",
+        "loginSuccess": "ログイン成功",
+        "altInvalid": "認証情報が無効",
+        "unauthorized": "401 未認証",
+        "showError": "エラーを表示"
+      }
+    },
+    "class-ecommerce": {
+      "name": "Eコマースシステム",
+      "labels": {
+        "userClass": "ユーザー",
+        "userId": "ユーザーID",
+        "username": "ユーザー名",
+        "email": "メール",
+        "login": "ログイン",
+        "register": "登録",
+        "updateProfile": "プロフィール更新",
+        "productClass": "商品",
+        "productId": "商品ID",
+        "productName": "名前",
+        "price": "価格",
+        "stock": "在庫",
+        "updateStock": "在庫更新",
+        "getDetails": "詳細取得",
+        "orderClass": "注文",
+        "orderId": "注文ID",
+        "createdAt": "作成日時",
+        "total": "合計金額",
+        "status": "ステータス",
+        "createOrder": "注文作成",
+        "cancelOrder": "注文キャンセル",
+        "cartClass": "カート",
+        "cartId": "カートID",
+        "addProduct": "商品追加",
+        "removeProduct": "商品削除",
+        "clear": "クリア",
+        "calculateTotal": "合計計算",
+        "places": "所有",
+        "owns": "所有",
+        "contains": "含む"
+      }
+    },
+    "state-order": {
+      "name": "注文ステートマシン",
+      "labels": {
+        "created": "作成済み",
+        "createOrder": "注文作成",
+        "paid": "支払済み",
+        "paymentSuccess": "支払い成功",
+        "cancelled": "キャンセル",
+        "cancelOrder": "注文キャンセル",
+        "processing": "処理中",
+        "startProcessing": "処理開始",
+        "shipped": "発送済み",
+        "shipItems": "発送",
+        "delivered": "配達完了",
+        "confirmDelivery": "配達確認",
+        "cancelRequest": "キャンセルリクエスト",
+        "returned": "返品済み",
+        "returnRequest": "返品リクエスト"
+      }
+    },
+    "er-blog": {
+      "name": "ブログデータベーススキーマ",
+      "labels": {
+        "userEntity": "ユーザー",
+        "postEntity": "投稿",
+        "commentEntity": "コメント",
+        "categoryEntity": "カテゴリ",
+        "tagEntity": "タグ",
+        "writes": "書く",
+        "makes": "する",
+        "has": "持つ",
+        "belongsTo": "属する",
+        "hasTag": "持つ",
+        "userId": "ユーザーID",
+        "username": "ユーザー名",
+        "email": "メール",
+        "createdAt": "作成日時",
+        "postId": "投稿ID",
+        "categoryId": "カテゴリID",
+        "title": "タイトル",
+        "content": "内容",
+        "publishedAt": "公開日時",
+        "commentId": "コメントID",
+        "name": "名前",
+        "tagId": "タグID"
+      }
+    },
+    "gantt-project": {
+      "name": "プロジェクトタイムライン",
+      "labels": {
+        "title": "プロジェクト開発タイムライン",
+        "planning": "計画段階",
+        "requirements": "要件分析",
+        "mockups": "設計モックアップ",
+        "development": "開発段階",
+        "backendApi": "バックエンドAPI",
+        "frontendUi": "フロントエンドUI",
+        "integration": "統合",
+        "testing": "テスト段階",
+        "unitTesting": "ユニットテスト",
+        "integrationTesting": "統合テスト",
+        "deployment": "デプロイ段階",
+        "productionDeploy": "本番環境デプロイ"
+      }
+    },
+    "pie-market": {
+      "name": "市場シェア",
+      "labels": {
+        "title": "市場シェア分布",
+        "companyA": "企業A",
+        "companyB": "企業B",
+        "companyC": "企業C",
+        "companyD": "企業D",
+        "others": "その他"
+      }
+    },
+    "git-workflow": {
+      "name": "Gitワークフロー",
+      "labels": {
+        "initialCommit": "初期コミット",
+        "featureA": "機能A追加",
+        "featureB": "機能B追加",
+        "release1": "リリースv1.0",
+        "fixBug": "重大なバグ修正",
+        "release101": "リリースv1.0.1"
+      }
+    },
+    "chart-line": {
+      "name": "折れ線グラフ - 売上トレンド",
+      "labels": {
+        "title": "月次売上トレンド",
+        "xAxis": "\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\", \"7月\", \"8月\", \"9月\", \"10月\", \"11月\", \"12月\"",
+        "yAxis": "売上 (千米ドル)"
+      }
+    },
+    "chart-bar": {
+      "name": "棒グラフ - 四半期収益",
+      "labels": {
+        "title": "四半期収益比較",
+        "xAxis": "Q1, Q2, Q3, Q4",
+        "yAxis": "収益 (百万米ドル)"
+      }
+    },
+    "chart-multi": {
+      "name": "複数系列グラフ - 製品比較",
+      "labels": {
+        "title": "製品売上比較",
+        "xAxis": "\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\"",
+        "yAxis": "販売数",
+        "productA": "製品A",
+        "productB": "製品B",
+        "productC": "製品C"
+      }
+    }
+  }
+}
