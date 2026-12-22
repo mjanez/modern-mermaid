@@ -17,6 +17,7 @@ import { mermaidIconsReady } from '../utils/mermaidIcons';
 import { getArchitectureGroupStyles } from '../utils/architectureStyles';
 import { getThemePalette } from '../utils/themePalette';
 import { embedAnnotations } from '../utils/annotationExport';
+import { buildFontCss } from '../utils/exportFonts';
 import type { NodeColorMap } from '../utils/storage';
 import { applyPinch, clampScale, type PinchStart } from '../utils/viewport';
 
@@ -41,7 +42,7 @@ interface PreviewProps {
 
 export interface PreviewHandle {
   exportImage: (transparent: boolean) => Promise<void>;
-  exportSvg: () => void;
+  exportSvg: () => Promise<void>;
   copyImage: (transparent: boolean) => Promise<void>;
   renderAscii: () => Promise<string>;
   refresh: () => void;
@@ -785,7 +786,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
         style,
         cacheBust: true,
         skipAutoScale: true,
-        fontEmbedCSS: '', // 跳过字体嵌入以避免跨域错误
+        fontEmbedCSS: await buildFontCss(node),
         filter: isExportableNode,
       });
       return { dataUrl, width, height };
@@ -810,13 +811,17 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       // 强制重新渲染预览
       setRenderKey(prev => prev + 1);
     },
-    exportSvg: () => {
+    exportSvg: async () => {
       if (!contentRef.current || !svg) return;
       const svgEl = contentRef.current.querySelector('svg');
       if (!svgEl) return;
       const removeAnnotations = embedAnnotations(svgEl, svgOverlayRef.current);
       const cloned = svgEl.cloneNode(true) as SVGSVGElement;
+      const fontCss = buildFontCss(svgEl);
       removeAnnotations();
+      const fontStyle = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      fontStyle.textContent = await fontCss;
+      cloned.prepend(fontStyle);
       if (!cloned.getAttribute('xmlns')) {
         cloned.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
       }
