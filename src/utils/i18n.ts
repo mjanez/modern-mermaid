@@ -223,6 +223,31 @@ export interface Translation {
   closeDialog: string;
   resizePanels: string;
 
+  // Saved diagrams, ASCII, scale, drag-and-drop & mobile tabs
+  savedDiagrams: string;
+  saveCurrentDiagram: string;
+  diagramNamePlaceholder: string;
+  saveAction: string;
+  noSavedDiagrams: string;
+  diagramSaved: string;
+  deleteSavedTitle: string;
+  deleteSavedMessage: string;
+  copyAscii: string;
+  copyAsciiDesc: string;
+  asciiCopied: string;
+  asciiUnsupported: string;
+  exportScaleLabel: string;
+  dropFileHint: string;
+  fileLoaded: string;
+  mobileTabCode: string;
+  mobileTabSplit: string;
+  mobileTabPreview: string;
+  storageFull: string;
+  dropNoDiagram: string;
+  confirmReplaceSavedMessage: string;
+  exportFailed: string;
+  asciiFailed: string;
+
   // Dialog
   confirm: string;
   cancel: string;
