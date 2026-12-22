@@ -16,6 +16,7 @@ import {
   Copy,
   Share2,
   Check,
+  Terminal,
 } from 'lucide-react';
 import { themes } from '../utils/themes';
 import type { ThemeConfig, ThemeType } from '../utils/themes';
@@ -32,8 +33,11 @@ interface ToolbarProps {
   onDownload: (transparent: boolean) => void;
   onDownloadSvg?: () => void;
   onDownloadMmd?: () => void;
+  exportScale?: number;
+  onExportScaleChange?: (scale: number) => void;
   onCopy: (transparent: boolean) => void;
   onCopyCode?: (format: 'raw' | 'markdown') => void;
+  onCopyAscii?: () => void;
   onShare: () => void;
   selectedBackground: string;
   onBackgroundChange: (bg: BackgroundStyle) => void;
@@ -49,7 +53,7 @@ const CONTROL_BTN =
   'h-8 inline-flex items-center gap-2 px-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[#1b1d24] hover:bg-zinc-100 dark:hover:bg-[#272a35] border border-zinc-950/10 dark:border-white/[0.09] rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer';
 
 const MENU_PANEL =
-  'absolute right-0 mt-2 bg-white dark:bg-[#21232c] rounded-xl border border-zinc-950/10 dark:border-white/[0.09] shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] z-[70] p-1 max-h-80 overflow-y-auto animate-scale-in';
+  'absolute right-0 mt-2 bg-white dark:bg-[#21232c] rounded-xl border border-zinc-950/10 dark:border-white/[0.09] shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] z-[70] p-1 max-h-[min(30rem,70dvh)] overflow-y-auto animate-scale-in';
 
 interface ThemePalette {
   bg: string;
@@ -126,8 +130,11 @@ const Toolbar: React.FC<ToolbarProps> = ({
   onDownload,
   onDownloadSvg,
   onDownloadMmd,
+  exportScale = 3,
+  onExportScaleChange,
   onCopy,
   onCopyCode,
+  onCopyAscii,
   onShare,
   selectedBackground,
   onBackgroundChange,
@@ -218,6 +225,34 @@ const Toolbar: React.FC<ToolbarProps> = ({
       </button>
     );
   };
+
+  const scalePicker = onExportScaleChange && (
+    <div
+      role="group"
+      aria-label={t.exportScaleLabel}
+      className="px-3 py-1.5 mb-1 flex items-center justify-between gap-2 border-b border-zinc-950/10 dark:border-white/[0.08]"
+    >
+      <span className="text-xs text-zinc-600 dark:text-zinc-400">{t.exportScaleLabel}</span>
+      <div className="inline-flex gap-0.5 p-0.5 rounded-md bg-zinc-100 dark:bg-[#16171d]">
+        {[1, 2, 3, 4].map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="menuitemradio"
+            aria-checked={exportScale === option}
+            onClick={() => onExportScaleChange(option)}
+            className={`h-6 min-w-7 text-xs tabular-nums rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer ${
+              exportScale === option
+                ? 'bg-white dark:bg-[#2b2e3b] text-indigo-600 dark:text-indigo-300 font-medium'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+            }`}
+          >
+            {option}x
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
@@ -409,6 +444,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
               aria-hidden="true"
             />
             <div role="menu" onKeyDown={handleMenuArrowKeys} className={`${MENU_PANEL} w-60`}>
+              {scalePicker}
               <button
                 type="button"
                 role="menuitem"
@@ -501,6 +537,30 @@ const Toolbar: React.FC<ToolbarProps> = ({
                       </span>
                     </div>
                   </button>
+                  {onCopyAscii && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        onCopyAscii();
+                        setIsCopyOpen(false);
+                      }}
+                      className="flex items-center gap-3 w-full text-left px-3 py-2 text-sm rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#2b2e3b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer"
+                    >
+                      <Terminal
+                        className="w-4 h-4 flex-shrink-0 text-zinc-500 dark:text-zinc-400"
+                        strokeWidth={1.5}
+                      />
+                      <div>
+                        <span className="block font-medium text-zinc-900 dark:text-zinc-100">
+                          {t.copyAscii}
+                        </span>
+                        <span className="block text-xs text-zinc-500 dark:text-zinc-400">
+                          {t.copyAsciiDesc}
+                        </span>
+                      </div>
+                    </button>
+                  )}
                 </>
               )}
             </div>
@@ -533,6 +593,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
               aria-hidden="true"
             />
             <div role="menu" onKeyDown={handleMenuArrowKeys} className={`${MENU_PANEL} w-60`}>
+              {scalePicker}
               <button
                 type="button"
                 role="menuitem"
