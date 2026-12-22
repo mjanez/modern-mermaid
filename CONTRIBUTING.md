@@ -14,7 +14,7 @@ First off, thank you for considering contributing to Modern Mermaid! It's people
 
 ## Code of Conduct
 
-This project and everyone participating in it is governed by our Code of Conduct. By participating, you are expected to uphold this code. Please report unacceptable behavior to support@gotoailab.com.
+This project and everyone participating in it is governed by our Code of Conduct. By participating, you are expected to uphold this code. Please report unacceptable behavior by [opening an issue](https://github.com/mjanez/modern-mermaid/issues).
 
 ## How Can I Contribute?
 
@@ -164,6 +164,9 @@ Fixes #456
 # Run linter
 pnpm lint
 
+# Run unit tests
+pnpm test
+
 # Build project
 pnpm build
 
@@ -186,10 +189,7 @@ Before submitting a PR, please verify:
 
 ## Questions?
 
-Feel free to:
-* Open an issue with your question
-* Join our [Discord community](https://discord.gg/tGxevHhz)
-* Email us at support@gotoailab.com
+[Open an issue](https://github.com/mjanez/modern-mermaid/issues) with your question.
 
 Thank you for contributing! 🎉
 

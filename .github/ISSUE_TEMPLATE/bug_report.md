@@ -17,7 +17,6 @@ assignees: ''
 
 ### Versions
 
-- golang version
 - Browser
 - OS [e.g. mac OS]
 
