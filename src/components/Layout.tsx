@@ -1,26 +1,45 @@
-import { useRef, useState, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Editor from './Editor';
-import Preview from './Preview';
 import type { PreviewHandle } from './Preview';
 import Header from './Header';
 import Toolbar from './Toolbar';
 import ExampleSelector from './ExampleSelector';
+import SavedDiagramsMenu from './SavedDiagramsMenu';
 import ResizableDivider from './ResizableDivider';
 import ConfirmDialog from './ConfirmDialog';
 import Toast from './Toast';
 import { themes } from '../utils/themes';
 import type { ThemeType } from '../utils/themes';
-import { backgrounds, type BackgroundStyle } from '../utils/backgrounds';
-import { fonts, type FontOption } from '../utils/fonts';
-import type { AnnotationType } from '../types/annotation';
+import type { BackgroundStyle } from '../utils/backgrounds';
+import type { FontOption } from '../utils/fonts';
+import type { Annotation, AnnotationType } from '../types/annotation';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { X, RefreshCw } from 'lucide-react';
 import { trackEvent } from './GoogleAnalytics';
 import { AnalyticsEvents } from '../hooks/useAnalytics';
-import { findExampleById } from '../utils/examples';
-import { generateShareURL, parseShareURL } from '../utils/compression';
+import { generateShareURL } from '../utils/compression';
+import { readDiagramFile } from '../utils/diagramFile';
+import {
+  deleteSavedDiagram,
+  loadSavedDiagrams,
+  saveSavedDiagrams,
+  saveWorkspacePrefs,
+  upsertSavedDiagram,
+  type NodeColorMap,
+  type SavedDiagram,
+} from '../utils/storage';
+import {
+  asTheme,
+  DRAFT_STORAGE_KEY,
+  findBackground,
+  findFont,
+  loadInitialWorkspace,
+  matchThemeToMode,
+} from '../utils/workspace';
 import type { AppRoute } from '../App';
+
+const Preview = lazy(() => import('./Preview'));
 
 interface LayoutProps {
   initialCodeOverride?: string | null;
@@ -28,48 +47,99 @@ interface LayoutProps {
   onNavigate?: (route: AppRoute) => void;
 }
 
-const DRAFT_STORAGE_KEY = 'modern_mermaid_draft';
+type MobileView = 'code' | 'split' | 'preview';
+
+const DEFAULT_CODE = `graph TD
+  A[Start] --> B{Is it working?}
+  B -- Yes --> C[Ready]
+  B -- No --> D[Debug]`;
+
+const isExtension =
+  new URLSearchParams(window.location.search).get('mode') === 'extension' ||
+  window.location.protocol === 'chrome-extension:';
+
+const recolorAnnotations = (annotations: Annotation[], theme: ThemeType): Annotation[] => {
+  const colors = themes[theme].annotationColors;
+  return annotations.map((a) => ({
+    ...a,
+    color: a.type === 'text' ? colors.text : a.id.endsWith('1') ? colors.secondary : colors.primary,
+  }));
+};
 
 const Layout: React.FC<LayoutProps> = ({
   initialCodeOverride,
   onConsumeCodeOverride,
   onNavigate,
 }) => {
-  const defaultCode = `graph TD
-  A[Start] --> B{Is it working?}
-  B -- Yes --> C[Ready]
-  B -- No --> D[Debug]`;
-  
   const { isDarkMode } = useDarkMode();
-  const [code, setCode] = useState<string>(() => {
-    if (initialCodeOverride) return initialCodeOverride;
-    try {
-      const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
-      if (saved !== null) return saved;
-    } catch {
-      // Ignore storage errors
-    }
-    return defaultCode;
-  });
-  const [currentTheme, setCurrentTheme] = useState<ThemeType>(isDarkMode ? 'linearDark' : 'linearLight');
-  const [selectedBackground, setSelectedBackground] = useState<BackgroundStyle>(backgrounds[0]);
-  const [selectedFont, setSelectedFont] = useState<FontOption>(fonts[0]);
+  const { t, language } = useLanguage();
+  const [initial] = useState(() =>
+    loadInitialWorkspace({
+      language,
+      isDarkMode,
+      defaultCode: DEFAULT_CODE,
+      codeOverride: initialCodeOverride,
+    }),
+  );
+  const [code, setCode] = useState(initial.code);
+  const [currentTheme, setCurrentTheme] = useState<ThemeType>(initial.theme);
+  const [selectedBackground, setSelectedBackground] = useState<BackgroundStyle>(initial.background);
+  const [selectedFont, setSelectedFont] = useState<FontOption>(initial.font);
+  const [annotations, setAnnotations] = useState<Annotation[]>(initial.annotations);
+  const [nodeColors, setNodeColors] = useState<NodeColorMap>(initial.nodeColors);
+  const [leftPanelWidth, setLeftPanelWidth] = useState(initial.leftPanelWidth);
+  const [exportScale, setExportScale] = useState(initial.exportScale);
+  const [activeDiagramId, setActiveDiagramId] = useState(initial.activeDiagramId);
+  const [loadedFromUrl, setLoadedFromUrl] = useState(initial.fromUrl); // 追踪是否从 URL 加载
+  const [savedDiagrams, setSavedDiagrams] = useState<SavedDiagram[]>(loadSavedDiagrams);
+  const [pendingDiagram, setPendingDiagram] = useState<SavedDiagram | null>(null);
   const [selectedTool, setSelectedTool] = useState<AnnotationType | 'select' | null>('select');
-  const [annotationCount, setAnnotationCount] = useState<number>(0);
-  const [leftPanelWidth, setLeftPanelWidth] = useState<number>(30); // 默认 30%
+  const [mobileView, setMobileView] = useState<MobileView>('split');
+  const [isDropTarget, setIsDropTarget] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [showClearAnnotationsDialog, setShowClearAnnotationsDialog] = useState(false);
-  const [isExtension, setIsExtension] = useState(false);
-  const [loadedFromUrl, setLoadedFromUrl] = useState<boolean>(false); // 追踪是否从 URL 加载
-  const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true); // 追踪是否是初始加载
-  const [customStylesLoaded, setCustomStylesLoaded] = useState<boolean>(false); // 追踪是否加载了自定义背景/字体
-  const [showToast, setShowToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [syntaxErrorLine, setSyntaxErrorLine] = useState<number | null>(null);
   const [jumpRequest, setJumpRequest] = useState<{ line: number; nonce: number } | null>(null);
   const previewRef = useRef<PreviewHandle>(null);
-  const { t, language } = useLanguage();
+  const annotationCount = annotations.length;
+
+  // The default diagram theme follows the UI mode when it is toggled
+  const [prevDarkMode, setPrevDarkMode] = useState(isDarkMode);
+  if (prevDarkMode !== isDarkMode) {
+    setPrevDarkMode(isDarkMode);
+    const nextTheme = matchThemeToMode(currentTheme, isDarkMode);
+    if (nextTheme !== currentTheme) {
+      setCurrentTheme(nextTheme);
+      setAnnotations(recolorAnnotations(annotations, nextTheme));
+    }
+  }
+
+  const closeToast = useCallback(() => setToast(null), []);
+  const showSuccess = (message: string) => setToast({ message, type: 'success' });
+  const showError = (message: string) => setToast({ message, type: 'error' });
+
+  // Once a linked diagram is edited it becomes the local draft, so the link must stop
+  // overriding it on reload.
+  const detachFromUrl = (extraParams: string[] = []) => {
+    const url = new URL(window.location.href);
+    for (const key of ['c', 'a', 'nc', 'example', 'bg', 'font', ...extraParams]) {
+      url.searchParams.delete(key);
+    }
+    window.history.replaceState({}, '', url.toString());
+    setLoadedFromUrl(false);
+  };
+
+  const updateAnnotations: React.Dispatch<React.SetStateAction<Annotation[]>> = (action) => {
+    if (loadedFromUrl) detachFromUrl();
+    setAnnotations(action);
+  };
+
+  const updateNodeColors: React.Dispatch<React.SetStateAction<NodeColorMap>> = (action) => {
+    if (loadedFromUrl) detachFromUrl();
+    setNodeColors(action);
+  };
 
   const handleDownload = (transparent: boolean) => {
     // 追踪导出操作
@@ -114,33 +184,103 @@ const Layout: React.FC<LayoutProps> = ({
   };
 
   const copyTextWithToast = (text: string, successMsg: string) => {
-    const showSuccess = () => {
-      setToastMessage(successMsg);
-      setShowToast(true);
+    const legacyCopy = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (copied) showSuccess(successMsg);
+      else showError(t.copyFailed);
     };
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).then(showSuccess).catch(() => {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showSuccess();
-      });
+      navigator.clipboard.writeText(text).then(() => showSuccess(successMsg), legacyCopy);
+    } else {
+      legacyCopy();
+    }
+  };
+
+  const handleCopyAscii = async () => {
+    if (!previewRef.current) return;
+    try {
+      const text = await previewRef.current.renderAscii();
+      trackEvent('copy_ascii', { code_length: code.length });
+      copyTextWithToast(text, t.asciiCopied);
+    } catch (err) {
+      const unsupported = err instanceof Error && err.name === 'UnsupportedFormatError';
+      showError(unsupported ? t.asciiUnsupported : t.asciiFailed);
+    }
+  };
+
+  const handleSaveDiagram = (name: string) => {
+    // Read again: another tab may have saved since this one loaded
+    const { items, id } = upsertSavedDiagram(
+      loadSavedDiagrams(),
+      {
+        name,
+        code,
+        theme: currentTheme,
+        backgroundId: selectedBackground.id,
+        fontId: selectedFont.id,
+        annotations,
+        nodeColors,
+      },
+      activeDiagramId,
+    );
+    if (!saveSavedDiagrams(items)) {
+      showError(t.storageFull);
       return;
     }
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    showSuccess();
+    setSavedDiagrams(items);
+    setActiveDiagramId(id);
+    showSuccess(t.diagramSaved);
+  };
+
+  const openSavedDiagram = (diagram: SavedDiagram) => {
+    detachFromUrl(['theme']);
+    setCode(diagram.code);
+    setCurrentTheme(asTheme(diagram.theme) ?? currentTheme);
+    setSelectedBackground(findBackground(diagram.backgroundId));
+    setSelectedFont(findFont(diagram.fontId));
+    setAnnotations(diagram.annotations);
+    setNodeColors(diagram.nodeColors);
+    setActiveDiagramId(diagram.id);
+  };
+
+  const handleLoadDiagram = (diagram: SavedDiagram) => {
+    const isSaved = savedDiagrams.some(
+      (item) =>
+        item.code === code && JSON.stringify(item.annotations) === JSON.stringify(annotations),
+    );
+    const isPristine = (code === DEFAULT_CODE || !code.trim()) && annotations.length === 0;
+    if (loadedFromUrl || isSaved || isPristine) openSavedDiagram(diagram);
+    else setPendingDiagram(diagram);
+  };
+
+  const handleDeleteDiagram = (id: string) => {
+    setSavedDiagrams(deleteSavedDiagram(loadSavedDiagrams(), id));
+    if (id === activeDiagramId) setActiveDiagramId(null);
+  };
+
+  const handleDrop = async (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    setIsDropTarget(false);
+    const dropped = e.dataTransfer.files[0];
+    const diagram = dropped ? await readDiagramFile(dropped).catch(() => null) : null;
+    if (!diagram) {
+      showError(t.dropNoDiagram);
+      return;
+    }
+    detachFromUrl();
+    setCode(diagram);
+    setAnnotations([]);
+    setNodeColors({});
+    setActiveDiagramId(null);
+    showSuccess(t.fileLoaded);
   };
 
   const handleCopyCode = (format: 'raw' | 'markdown') => {
@@ -176,6 +316,7 @@ const Layout: React.FC<LayoutProps> = ({
     if (isFullscreen) {
       setIsFullscreen(false);
     }
+    if (mobileView === 'preview') setMobileView('code');
     setJumpRequest({ line, nonce: Date.now() });
   };
 
@@ -185,7 +326,9 @@ const Layout: React.FC<LayoutProps> = ({
       code: code,
       theme: currentTheme,
       background: selectedBackground.id,
-      font: selectedFont.id
+      font: selectedFont.id,
+      annotations,
+      nodeColors,
     });
     
     // 追踪分享操作
@@ -209,7 +352,6 @@ const Layout: React.FC<LayoutProps> = ({
     });
     
     setSelectedBackground(bg);
-    setCustomStylesLoaded(bg.id !== 'default' || selectedFont.id !== 'default');
   };
 
   const handleFontChange = (font: FontOption) => {
@@ -221,7 +363,6 @@ const Layout: React.FC<LayoutProps> = ({
     });
     
     setSelectedFont(font);
-    setCustomStylesLoaded(font.id !== 'default' || selectedBackground.id !== 'default');
   };
 
   // 清空编辑器
@@ -237,15 +378,8 @@ const Layout: React.FC<LayoutProps> = ({
     });
     
     setCode('');
-    
-    // 清除示例 URL 参数（但保留主题参数）
-    const url = new URL(window.location.href);
-    if (url.searchParams.has('example')) {
-      url.searchParams.delete('example');
-      // 保留主题参数
-      window.history.replaceState({}, '', url.toString());
-    }
-    setLoadedFromUrl(false);
+    setActiveDiagramId(null);
+    detachFromUrl();
   };
 
   // 刷新预览（重新触发预览生成）
@@ -285,15 +419,8 @@ const Layout: React.FC<LayoutProps> = ({
       theme: currentTheme
     });
     
-    // 这个会通过 Preview 的 ref 来处理
-    if (previewRef.current && 'clearAnnotations' in previewRef.current) {
-      (previewRef.current as any).clearAnnotations();
-    }
+    updateAnnotations([]);
     setShowClearAnnotationsDialog(false);
-  };
-
-  const handleAnnotationCountChange = (count: number) => {
-    setAnnotationCount(count);
   };
 
   const handleResize = (width: number) => {
@@ -321,6 +448,7 @@ const Layout: React.FC<LayoutProps> = ({
     });
     
     setCurrentTheme(theme);
+    setAnnotations((prev) => recolorAnnotations(prev, theme));
     
     // 更新 URL 参数
     const url = new URL(window.location.href);
@@ -337,7 +465,10 @@ const Layout: React.FC<LayoutProps> = ({
       example_id: exampleId
     });
     
+    detachFromUrl();
     setCode(exampleCode);
+    setNodeColors({});
+    setActiveDiagramId(null);
     setLoadedFromUrl(true);
     
     // 更新 URL 参数（保留主题参数）
@@ -350,109 +481,25 @@ const Layout: React.FC<LayoutProps> = ({
     }
   };
 
-  // 自定义的 setCode 函数，用于清除示例 URL 参数（保留主题参数）
   const handleCodeChange = (newCode: string) => {
+    if (loadedFromUrl) detachFromUrl();
     setCode(newCode);
-    
-    // 如果代码被修改，且之前是从 URL 加载的，清除示例参数（但保留主题参数）
-    if (loadedFromUrl) {
-      const url = new URL(window.location.href);
-      if (url.searchParams.has('example')) {
-        url.searchParams.delete('example');
-        // 保留主题参数
-        window.history.replaceState({}, '', url.toString());
-        setLoadedFromUrl(false);
-      }
-    }
   };
 
-  // 初始化：从 URL 参数加载示例、主题和分享内容
   useEffect(() => {
-    // 检测是否为扩展模式
-    const urlParams = new URLSearchParams(window.location.search);
-    const isExt = urlParams.get('mode') === 'extension' || window.location.protocol === 'chrome-extension:';
-    setIsExtension(isExt);
-    
-    if (isExt) {
-      document.body.classList.add('extension-popup');
+    if (isExtension) document.body.classList.add('extension-popup');
+    if (initial.fromUrl) {
+      const isExample = new URLSearchParams(window.location.search).has('example');
+      trackEvent(isExample ? 'example_loaded_from_url' : 'shared_link_opened', {
+        theme: initial.theme,
+        code_length: initial.code.length,
+      });
     }
+  }, [initial]);
 
-    // 尝试解析分享参数（包含压缩的代码）
-    const shareParams = parseShareURL();
-    
-    if (shareParams) {
-      // 检查是否有自定义背景/字体
-      const hasCustomStyles = !!(shareParams.background || shareParams.font);
-      if (hasCustomStyles) {
-        setCustomStylesLoaded(true);
-      }
-      
-      // 加载背景（在主题之前）
-      if (shareParams.background) {
-        const bg = backgrounds.find(b => b.id === shareParams.background);
-        if (bg) {
-          setSelectedBackground(bg);
-        }
-      }
-      
-      // 加载字体（在主题之前）
-      if (shareParams.font) {
-        const font = fonts.find(f => f.id === shareParams.font);
-        if (font) {
-          setSelectedFont(font);
-        }
-      }
-      
-      // 加载主题（在背景和字体之后）
-      if (shareParams.theme && shareParams.theme in themes) {
-          setCurrentTheme(shareParams.theme as ThemeType);
-          
-          // 追踪从 URL 加载主题
-          trackEvent('theme_loaded_from_url', {
-            theme: shareParams.theme,
-            from_share: !!shareParams.code
-          });
-      }
-      
-      // 标记初始加载完成
-      setIsInitialLoad(false);
-      
-      // 加载代码（从分享链接）
-      if (shareParams.code) {
-        setCode(shareParams.code);
-        setLoadedFromUrl(true);
-        
-        // 追踪从分享链接加载
-        trackEvent('shared_link_opened', {
-          theme: shareParams.theme || currentTheme,
-          background: shareParams.background,
-          font: shareParams.font,
-          code_length: shareParams.code.length
-        });
-      } else if (shareParams.example) {
-        // 加载示例（如果没有代码但有示例 ID）
-        const found = findExampleById(shareParams.example);
-        if (found) {
-          const exampleCode = found.example.code[language];
-          setCode(exampleCode);
-          setLoadedFromUrl(true);
-          
-          // 追踪从 URL 加载示例
-          trackEvent('example_loaded_from_url', {
-            example_id: shareParams.example,
-            category: found.category,
-            theme: shareParams.theme || currentTheme
-          });
-        }
-      }
-    } else {
-      // 没有 URL 参数时也要标记初始加载完成
-      setIsInitialLoad(false);
-    }
-    if (initialCodeOverride) {
-      onConsumeCodeOverride?.();
-    }
-  }, []); // 只在组件挂载时执行一次
+  useEffect(() => {
+    if (initialCodeOverride) onConsumeCodeOverride?.();
+  }, [initialCodeOverride, onConsumeCodeOverride]);
 
   // ESC 键退出全屏
   useEffect(() => {
@@ -466,15 +513,7 @@ const Layout: React.FC<LayoutProps> = ({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isFullscreen]);
 
-  // Reset background and font when theme changes (but not on initial load or if custom styles were loaded from URL)
-  useEffect(() => {
-    if (!isInitialLoad && !customStylesLoaded) {
-      setSelectedBackground(backgrounds[0]); // Reset to default
-      setSelectedFont(fonts[0]); // Reset to default
-    }
-  }, [currentTheme, isInitialLoad, customStylesLoaded]);
-
-  // Persist draft code in localStorage (unless loaded from a shared URL)
+  // Remember the workspace, unless it is an unedited diagram opened from a link
   useEffect(() => {
     if (loadedFromUrl) return;
     try {
@@ -482,31 +521,90 @@ const Layout: React.FC<LayoutProps> = ({
     } catch {
       // Ignore storage quota errors
     }
-  }, [code, loadedFromUrl]);
+    saveWorkspacePrefs({
+      theme: currentTheme,
+      backgroundId: selectedBackground.id,
+      fontId: selectedFont.id,
+      leftPanelWidth,
+      exportScale,
+      annotations,
+      nodeColors,
+      activeDiagramId,
+    });
+  }, [
+    loadedFromUrl,
+    code,
+    currentTheme,
+    selectedBackground,
+    selectedFont,
+    leftPanelWidth,
+    exportScale,
+    annotations,
+    nodeColors,
+    activeDiagramId,
+  ]);
 
-  // Sync default light/dark diagram theme when toggling dark mode
-  const prevDarkModeRef = useRef(isDarkMode);
-  useEffect(() => {
-    if (prevDarkModeRef.current === isDarkMode) return;
-    prevDarkModeRef.current = isDarkMode;
-    if (isDarkMode && currentTheme === 'linearLight') {
-      setCurrentTheme('linearDark');
-    } else if (!isDarkMode && currentTheme === 'linearDark') {
-      setCurrentTheme('linearLight');
-    }
-  }, [isDarkMode, currentTheme]);
+  const mobileTabs: Array<{ id: MobileView; label: string }> = [
+    { id: 'code', label: t.mobileTabCode },
+    { id: 'split', label: t.mobileTabSplit },
+    { id: 'preview', label: t.mobileTabPreview },
+  ];
+  const editorPaneClass = {
+    code: 'flex flex-1',
+    split: 'flex h-[38dvh] min-h-[200px]',
+    preview: 'hidden md:flex',
+  }[mobileView];
 
   return (
-    <div className={`h-screen overflow-hidden bg-zinc-50 dark:bg-[#111216] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-150 ${isExtension ? 'extension-popup' : ''}`}>
+    <div className={`h-dvh overflow-hidden bg-zinc-50 dark:bg-[#111216] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-150 ${isExtension ? 'extension-popup' : ''}`}>
       {!isFullscreen && !isExtension && <Header currentRoute="editor" onNavigate={onNavigate} />}
+      {!isFullscreen && (
+        <div className="md:hidden flex-shrink-0 p-1.5 bg-white dark:bg-[#16171d] border-b border-zinc-950/10 dark:border-white/[0.08]">
+          <div
+            role="group"
+            aria-label={`${t.editor} / ${t.preview}`}
+            className="flex gap-1 p-0.5 rounded-lg bg-zinc-100 dark:bg-[#111216]"
+          >
+            {mobileTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={mobileView === tab.id}
+                onClick={() => setMobileView(tab.id)}
+                className={`flex-1 h-10 rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors duration-150 cursor-pointer ${
+                  mobileView === tab.id
+                    ? 'bg-white dark:bg-[#2b2e3b] text-zinc-900 dark:text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                    : 'text-zinc-600 dark:text-zinc-400'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <main 
-        className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0"
+        className="relative flex-1 flex flex-col md:flex-row overflow-hidden min-h-0"
         style={{ '--left-panel-width': `${leftPanelWidth}%` } as React.CSSProperties}
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          setIsDropTarget(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsDropTarget(false);
+        }}
+        onDrop={handleDrop}
       >
+        {isDropTarget && (
+          <div className="absolute inset-2 z-50 pointer-events-none flex items-center justify-center rounded-xl border-2 border-dashed border-indigo-500 bg-indigo-50/90 dark:bg-[#1b1d2e]/90">
+            <p className="text-sm font-medium text-indigo-700 dark:text-indigo-200">{t.dropFileHint}</p>
+          </div>
+        )}
         {/* Left Pane: Editor */}
         {!isFullscreen && (
           <div 
-            className="w-full h-[38vh] min-h-[200px] md:h-auto md:w-[var(--left-panel-width)] md:flex-none border-b md:border-b-0 md:border-r border-zinc-950/10 dark:border-white/[0.08] flex flex-col bg-white dark:bg-[#1b1d24] z-10 min-w-0"
+            className={`${editorPaneClass} w-full md:h-auto md:min-h-0 md:w-[var(--left-panel-width)] md:flex-none border-b md:border-b-0 md:border-r border-zinc-950/10 dark:border-white/[0.08] flex-col bg-white dark:bg-[#1b1d24] z-30 min-w-0`}
           >
            <div className="flex-shrink-0 h-12 px-3 sm:px-4 border-b border-zinc-950/10 dark:border-white/[0.08] bg-white dark:bg-[#16171d] flex items-center justify-between gap-2">
              <div className="flex items-center gap-2 min-w-0">
@@ -514,7 +612,14 @@ const Layout: React.FC<LayoutProps> = ({
                <ExampleSelector
                  onSelectExample={handleExampleSelect}
                  currentCode={code}
-                 defaultCode={defaultCode}
+                 defaultCode={DEFAULT_CODE}
+               />
+               <SavedDiagramsMenu
+                 diagrams={savedDiagrams}
+                 activeId={activeDiagramId}
+                 onSave={handleSaveDiagram}
+                 onLoad={handleLoadDiagram}
+                 onDelete={handleDeleteDiagram}
                />
                
                {/* Refresh & clear buttons */}
@@ -537,7 +642,6 @@ const Layout: React.FC<LayoutProps> = ({
                  </button>
                </div>
              </div>
-             <span className="hidden sm:inline text-xs font-mono text-zinc-500 dark:text-zinc-400 truncate">{t.editorSubtitle}</span>
            </div>
            <div className="flex-1 overflow-hidden min-h-0">
              <Editor
@@ -557,7 +661,7 @@ const Layout: React.FC<LayoutProps> = ({
         
         {/* Right Pane: Preview */}
         <div 
-          className="bg-zinc-50 dark:bg-[#111216] flex flex-col relative flex-1 min-h-0 min-w-0"
+          className={`${mobileView === 'code' && !isFullscreen ? 'hidden md:flex' : 'flex'} bg-zinc-50 dark:bg-[#111216] flex-col relative flex-1 min-h-0 min-w-0`}
         >
            <div className="absolute top-3 right-3 left-14 md:left-auto md:top-4 md:right-4 z-10 flex items-start justify-end gap-2 pointer-events-none">
               <Toolbar 
@@ -568,6 +672,9 @@ const Layout: React.FC<LayoutProps> = ({
                 onDownloadMmd={handleDownloadMmd}
                 onCopy={handleCopy}
                 onCopyCode={handleCopyCode}
+                onCopyAscii={handleCopyAscii}
+                exportScale={exportScale}
+                onExportScaleChange={setExportScale}
                 onShare={handleShare}
                 selectedBackground={selectedBackground.id}
                 onBackgroundChange={handleBackgroundChange}
@@ -579,21 +686,33 @@ const Layout: React.FC<LayoutProps> = ({
                 annotationCount={annotationCount}
               />
            </div>
-           <Preview 
-             ref={previewRef} 
-             code={code} 
-             themeConfig={themes[currentTheme]}
-             customBackground={selectedBackground}
-             customFont={selectedFont}
-             onCodeChange={setCode}
-             selectedTool={selectedTool}
-             onSelectTool={handleSelectTool}
-             onAnnotationCountChange={handleAnnotationCountChange}
-             isFullscreen={isFullscreen}
-             onToggleFullscreen={handleToggleFullscreen}
-             onSyntaxErrorChange={(err) => setSyntaxErrorLine(err?.line ?? null)}
-             onJumpToLine={handleJumpToLine}
-           />
+           <Suspense
+             fallback={
+               <div className="flex-1 flex items-center justify-center">
+                 <div className="animate-spin rounded-full h-8 w-8 border-2 border-zinc-200 dark:border-zinc-800 border-t-indigo-600 dark:border-t-indigo-400" />
+               </div>
+             }
+           >
+             <Preview
+               ref={previewRef}
+               code={code}
+               themeConfig={themes[currentTheme]}
+               customBackground={selectedBackground}
+               customFont={selectedFont}
+               exportScale={exportScale}
+               onCodeChange={handleCodeChange}
+               selectedTool={selectedTool}
+               onSelectTool={handleSelectTool}
+               annotations={annotations}
+               onAnnotationsChange={updateAnnotations}
+               nodeColors={nodeColors}
+               onNodeColorsChange={updateNodeColors}
+               isFullscreen={isFullscreen}
+               onToggleFullscreen={handleToggleFullscreen}
+               onSyntaxErrorChange={(err) => setSyntaxErrorLine(err?.line ?? null)}
+               onJumpToLine={handleJumpToLine}
+             />
+           </Suspense>
         </div>
       </main>
 
@@ -607,6 +726,16 @@ const Layout: React.FC<LayoutProps> = ({
         variant="danger"
       />
 
+      <ConfirmDialog
+        isOpen={pendingDiagram !== null}
+        title={t.confirmReplaceExampleTitle}
+        message={t.confirmReplaceSavedMessage}
+        onConfirm={() => {
+          if (pendingDiagram) openSavedDiagram(pendingDiagram);
+        }}
+        onCancel={() => setPendingDiagram(null)}
+      />
+
       {/* 清空标注确认对话框 */}
       <ConfirmDialog
         isOpen={showClearAnnotationsDialog}
@@ -618,12 +747,13 @@ const Layout: React.FC<LayoutProps> = ({
       />
 
       {/* Toast 通知 */}
-      {showToast && (
+      {toast && (
         <Toast
-          message={toastMessage}
-          onClose={() => setShowToast(false)}
-          duration={3000}
-          type="success"
+          key={toast.message}
+          message={toast.message}
+          onClose={closeToast}
+          duration={toast.type === 'error' ? 5000 : 3000}
+          type={toast.type}
         />
       )}
     </div>

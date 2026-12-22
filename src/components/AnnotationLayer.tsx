@@ -51,7 +51,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
   };
 
   // 开始拖动
-  const handleMouseDown = (e: React.MouseEvent, id: string, handle?: string) => {
+  const handlePointerDown = (e: React.PointerEvent, id: string, handle?: string) => {
     e.stopPropagation();
     if (selectedTool !== 'select' && selectedTool !== null) return;
     
@@ -68,7 +68,8 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
   useEffect(() => {
     if (!isDragging || !selectedAnnotationId) return;
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!e.isPrimary) return;
       const deltaX = (e.clientX - dragStart.x) / scale;
       const deltaY = (e.clientY - dragStart.y) / scale;
       
@@ -193,17 +194,19 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
       setDragStart({ x: e.clientX, y: e.clientY });
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       setIsDragging(false);
       setResizingHandle(null);
     };
 
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('pointermove', handlePointerMove);
+    document.addEventListener('pointerup', handlePointerUp);
+    document.addEventListener('pointercancel', handlePointerUp);
 
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('pointerup', handlePointerUp);
+      document.removeEventListener('pointercancel', handlePointerUp);
     };
   }, [isDragging, selectedAnnotationId, dragStart, annotations, onUpdateAnnotation, scale, resizingHandle]);
 
@@ -294,16 +297,6 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
     };
   }, [selectedAnnotationId, editingTextId, annotations, onDeleteAnnotation, onSelectAnnotation, onCopyAnnotation]);
 
-  // 当选中的标注改变时，如果之前在编辑，保存编辑
-  useEffect(() => {
-    if (editingTextId && selectedAnnotationId !== editingTextId) {
-      if (editingText.trim()) {
-        onUpdateAnnotation(editingTextId, { text: editingText });
-      }
-      setEditingTextId(null);
-    }
-  }, [selectedAnnotationId, editingTextId, editingText, onUpdateAnnotation]);
-
   // 点击外部关闭下拉菜单
   useEffect(() => {
     const handleClickOutside = () => {
@@ -337,7 +330,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           stroke={annotation.color}
           strokeWidth={annotation.strokeWidth}
           strokeLinecap="round"
-          onMouseDown={(e) => handleMouseDown(e, annotation.id)}
+          onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
           style={{ cursor: 'move' }}
           className={isSelected ? 'filter drop-shadow-lg' : ''}
@@ -351,7 +344,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
             ${annotation.end.x - arrowSize * Math.cos(angle + Math.PI / 6)},${annotation.end.y - arrowSize * Math.sin(angle + Math.PI / 6)}
           `}
           fill={annotation.color}
-          onMouseDown={(e) => handleMouseDown(e, annotation.id)}
+          onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
           style={{ cursor: 'move' }}
         />
@@ -366,7 +359,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               fill="#4F46E5" 
               stroke="white"
               strokeWidth="2"
-              onMouseDown={(e) => handleMouseDown(e, annotation.id, 'start')}
+              onPointerDown={(e) => handlePointerDown(e, annotation.id, 'start')}
               style={{ cursor: 'grab' }}
               className="hover:fill-indigo-700"
             />
@@ -377,7 +370,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               fill="#4F46E5"
               stroke="white"
               strokeWidth="2"
-              onMouseDown={(e) => handleMouseDown(e, annotation.id, 'end')}
+              onPointerDown={(e) => handlePointerDown(e, annotation.id, 'end')}
               style={{ cursor: 'grab' }}
               className="hover:fill-indigo-700"
             />
@@ -436,7 +429,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           fontFamily={annotation.fontFamily || 'Arial, sans-serif'}
           textAnchor="middle"
           dominantBaseline="middle"
-          onMouseDown={(e) => handleMouseDown(e, annotation.id)}
+          onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
           onDoubleClick={(e) => handleDoubleClick(e, annotation)}
           style={{ cursor: 'move', userSelect: 'none' }}
@@ -470,7 +463,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           strokeWidth={annotation.strokeWidth}
           opacity={annotation.opacity}
           rx="4"
-          onMouseDown={(e) => handleMouseDown(e, annotation.id)}
+          onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
           style={{ cursor: 'move' }}
           className={isSelected ? 'filter drop-shadow-lg' : ''}
@@ -487,7 +480,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               fill="#4F46E5"
               stroke="white"
               strokeWidth="2"
-              onMouseDown={(e) => handleMouseDown(e, annotation.id, 'topLeft')}
+              onPointerDown={(e) => handlePointerDown(e, annotation.id, 'topLeft')}
               style={{ cursor: 'nwse-resize' }}
               className="hover:fill-indigo-700"
             />
@@ -499,7 +492,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               fill="#4F46E5"
               stroke="white"
               strokeWidth="2"
-              onMouseDown={(e) => handleMouseDown(e, annotation.id, 'topRight')}
+              onPointerDown={(e) => handlePointerDown(e, annotation.id, 'topRight')}
               style={{ cursor: 'nesw-resize' }}
               className="hover:fill-indigo-700"
             />
@@ -511,7 +504,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               fill="#4F46E5"
               stroke="white"
               strokeWidth="2"
-              onMouseDown={(e) => handleMouseDown(e, annotation.id, 'bottomLeft')}
+              onPointerDown={(e) => handlePointerDown(e, annotation.id, 'bottomLeft')}
               style={{ cursor: 'nesw-resize' }}
               className="hover:fill-indigo-700"
             />
@@ -523,7 +516,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               fill="#4F46E5"
               stroke="white"
               strokeWidth="2"
-              onMouseDown={(e) => handleMouseDown(e, annotation.id, 'bottomRight')}
+              onPointerDown={(e) => handlePointerDown(e, annotation.id, 'bottomRight')}
               style={{ cursor: 'nwse-resize' }}
               className="hover:fill-indigo-700"
             />
@@ -549,7 +542,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           stroke={annotation.color}
           strokeWidth={annotation.strokeWidth}
           opacity={annotation.opacity}
-          onMouseDown={(e) => handleMouseDown(e, annotation.id)}
+          onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
           style={{ cursor: 'move' }}
           className={isSelected ? 'filter drop-shadow-lg' : ''}
@@ -575,7 +568,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               fill="#4F46E5"
               stroke="white"
               strokeWidth="2"
-              onMouseDown={(e) => handleMouseDown(e, annotation.id, 'radius')}
+              onPointerDown={(e) => handlePointerDown(e, annotation.id, 'radius')}
               style={{ cursor: 'ew-resize' }}
               className="hover:fill-indigo-700"
             />
@@ -601,7 +594,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           stroke={annotation.color}
           strokeWidth={annotation.strokeWidth}
           strokeLinecap="round"
-          onMouseDown={(e) => handleMouseDown(e, annotation.id)}
+          onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
           style={{ cursor: 'move' }}
           className={isSelected ? 'filter drop-shadow-lg' : ''}
@@ -617,7 +610,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               fill="#4F46E5"
               stroke="white"
               strokeWidth="2"
-              onMouseDown={(e) => handleMouseDown(e, annotation.id, 'start')}
+              onPointerDown={(e) => handlePointerDown(e, annotation.id, 'start')}
               style={{ cursor: 'grab' }}
               className="hover:fill-indigo-700"
             />
@@ -628,7 +621,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               fill="#4F46E5"
               stroke="white"
               strokeWidth="2"
-              onMouseDown={(e) => handleMouseDown(e, annotation.id, 'end')}
+              onPointerDown={(e) => handlePointerDown(e, annotation.id, 'end')}
               style={{ cursor: 'grab' }}
               className="hover:fill-indigo-700"
             />

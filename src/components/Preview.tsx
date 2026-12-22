@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
+import { useCallback, useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import mermaid from 'mermaid';
 import { toPng, toJpeg } from 'html-to-image';
 import { ZoomIn, ZoomOut, Maximize2, Target, AlertCircle } from 'lucide-react';
@@ -15,6 +15,8 @@ import { trackEvent } from './GoogleAnalytics';
 import { AnalyticsEvents } from '../hooks/useAnalytics';
 import { mermaidIconsReady } from '../utils/mermaidIcons';
 import { getArchitectureGroupStyles } from '../utils/architectureStyles';
+import type { NodeColorMap } from '../utils/storage';
+import { applyPinch, clampScale, type PinchStart } from '../utils/viewport';
 
 interface PreviewProps {
   code: string;
@@ -24,7 +26,11 @@ interface PreviewProps {
   onCodeChange?: (code: string) => void;
   selectedTool: AnnotationType | 'select' | null;
   onSelectTool: (tool: AnnotationType | 'select') => void;
-  onAnnotationCountChange: (count: number) => void;
+  annotations: Annotation[];
+  onAnnotationsChange: React.Dispatch<React.SetStateAction<Annotation[]>>;
+  nodeColors: NodeColorMap;
+  onNodeColorsChange: React.Dispatch<React.SetStateAction<NodeColorMap>>;
+  exportScale: number;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
   onSyntaxErrorChange?: (err: { line: number | null; message: string } | null) => void;
@@ -35,7 +41,7 @@ export interface PreviewHandle {
   exportImage: (transparent: boolean) => Promise<void>;
   exportSvg: () => void;
   copyImage: (transparent: boolean) => Promise<void>;
-  clearAnnotations: () => void;
+  renderAscii: () => Promise<string>;
   refresh: () => void;
 }
 
@@ -46,7 +52,109 @@ mermaid.initialize({
   suppressErrorRendering: true, // 隐藏错误渲染到 DOM
 });
 
-const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, customBackground, customFont, onCodeChange, selectedTool, onSelectTool, onAnnotationCountChange, isFullscreen, onToggleFullscreen, onSyntaxErrorChange, onJumpToLine }, ref) => {
+const getSvgDimensions = (svgElement: SVGSVGElement) => {
+  let svgWidth = 0;
+  let svgHeight = 0;
+  let graphicWidth = 0;
+  let graphicHeight = 0;
+
+  const widthAttr = svgElement.getAttribute('width');
+  const heightAttr = svgElement.getAttribute('height');
+
+  if (widthAttr && heightAttr) {
+    const parsedWidth = parseFloat(widthAttr);
+    const parsedHeight = parseFloat(heightAttr);
+    if (Number.isFinite(parsedWidth) && parsedWidth > 0 && Number.isFinite(parsedHeight) && parsedHeight > 0) {
+      svgWidth = parsedWidth;
+      svgHeight = parsedHeight;
+    }
+  }
+
+  if ((!svgWidth || !svgHeight) && svgElement.getAttribute('viewBox')) {
+    const viewBox = svgElement.getAttribute('viewBox');
+    const parts = viewBox!.split(/\s+/).map(Number);
+    if (parts.length === 4) {
+      const viewBoxWidth = parts[2];
+      const viewBoxHeight = parts[3];
+      if (Number.isFinite(viewBoxWidth) && viewBoxWidth > 0 && Number.isFinite(viewBoxHeight) && viewBoxHeight > 0) {
+        svgWidth = viewBoxWidth;
+        svgHeight = viewBoxHeight;
+      }
+    }
+  }
+
+  // getBBox 更接近实际图形边界，可规避 gantt 等图在某些情况下出现的超大虚拟画布尺寸
+  try {
+    const bbox = svgElement.getBBox();
+    if (bbox.width > 0 && bbox.height > 0) {
+      graphicWidth = bbox.width;
+      graphicHeight = bbox.height;
+    }
+  } catch {
+    // 某些浏览器/渲染时机下 getBBox 可能抛错，忽略即可
+  }
+
+  // 如果声明尺寸远大于真实图形尺寸，优先使用真实图形尺寸，避免自动缩放到极小
+  if (svgWidth > 0 && svgHeight > 0 && graphicWidth > 0 && graphicHeight > 0) {
+    const widthInflationRatio = svgWidth / graphicWidth;
+    const heightInflationRatio = svgHeight / graphicHeight;
+    if (widthInflationRatio > 2.5 || heightInflationRatio > 2.5) {
+      svgWidth = graphicWidth;
+      svgHeight = graphicHeight;
+    }
+  }
+
+  if ((!svgWidth || !svgHeight) && graphicWidth > 0 && graphicHeight > 0) {
+    svgWidth = graphicWidth;
+    svgHeight = graphicHeight;
+  }
+
+  if (!svgWidth || !svgHeight) {
+    const bbox = svgElement.getBoundingClientRect();
+    if (bbox.width > 0 && bbox.height > 0) {
+      svgWidth = bbox.width;
+      svgHeight = bbox.height;
+    }
+  }
+
+  return { svgWidth, svgHeight };
+};
+
+const TEXT_SELECTOR =
+  'text, tspan, .label, .nodeLabel, .edgeLabel, .labelText, foreignObject div, foreignObject span, foreignObject p';
+
+// html-to-image loses inherited text colors, so they are written inline before rasterizing
+const inlineTextColors = (svgElement: SVGSVGElement) => {
+  svgElement.querySelectorAll<SVGElement | HTMLElement>(TEXT_SELECTOR).forEach((el) => {
+    const { fill, color } = window.getComputedStyle(el);
+    const textColor = fill !== 'none' ? fill : color;
+    if (el.tagName === 'text' || el.tagName === 'tspan') {
+      if (textColor && textColor !== 'none') el.setAttribute('fill', textColor);
+    } else if (['DIV', 'SPAN', 'P'].includes(el.tagName) && color && color !== 'none') {
+      el.style.setProperty('color', color, 'important');
+      el.style.setProperty('-webkit-text-fill-color', color, 'important');
+    }
+    if (textColor && textColor !== 'none') {
+      el.querySelectorAll('text, tspan').forEach((child) => child.setAttribute('fill', textColor));
+    }
+  });
+  svgElement.querySelectorAll('foreignObject').forEach((fo) => {
+    const { color } = window.getComputedStyle(fo);
+    if (color && color !== 'none') fo.style.setProperty('color', color, 'important');
+  });
+};
+
+const isExportableNode = (node: HTMLElement): boolean => {
+  if (node.tagName !== 'LINK' || node.getAttribute('rel') !== 'stylesheet') return true;
+  return !node.getAttribute('href')?.startsWith('http');
+};
+
+// Browsers return a blank image past this canvas side
+const MAX_CANVAS_SIDE = 16384;
+
+const NODE_SHAPES = ':is(rect, circle, ellipse, polygon, path:not(.marker):not(.divider))';
+
+const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, customBackground, customFont, exportScale, onCodeChange, selectedTool, onSelectTool, annotations, onAnnotationsChange: setAnnotations, nodeColors, onNodeColorsChange: setNodeColors, isFullscreen, onToggleFullscreen, onSyntaxErrorChange, onJumpToLine }, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string>('');
@@ -67,17 +175,15 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [colorPickerPos, setColorPickerPos] = useState({ x: 0, y: 0 });
   const [selectedNodeId, setSelectedNodeId] = useState<string>('');
-  const [selectedNodeDomId, setSelectedNodeDomId] = useState<string>(''); // 保存 DOM ID
-  
-  // 节点颜色映射 - 用于 CSS hack
-  const [nodeColors, setNodeColors] = useState<Record<string, { fill: string; stroke: string }>>({});
   
   // 标注功能状态
-  const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [isDrawing, setIsDrawing] = useState(false);
   const [drawStart, setDrawStart] = useState<Point | null>(null);
   const [currentMousePos, setCurrentMousePos] = useState<Point | null>(null);
-  const [selectedAnnotationId, setSelectedAnnotationId] = useState<string | null>(null);
+  const [requestedAnnotationId, setSelectedAnnotationId] = useState<string | null>(null);
+  const selectedAnnotationId = annotations.some((a) => a.id === requestedAnnotationId)
+    ? requestedAnnotationId
+    : null;
   const [showAnnotationColorPicker, setShowAnnotationColorPicker] = useState(false);
   const [annotationColorPickerPos, setAnnotationColorPickerPos] = useState({ x: 0, y: 0 });
   const svgOverlayRef = useRef<SVGSVGElement>(null);
@@ -93,78 +199,12 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const dragStartPos = useRef({ x: 0, y: 0 });
-
-  const getSvgDimensions = (svgElement: SVGSVGElement) => {
-    let svgWidth = 0;
-    let svgHeight = 0;
-    let graphicWidth = 0;
-    let graphicHeight = 0;
-
-    const widthAttr = svgElement.getAttribute('width');
-    const heightAttr = svgElement.getAttribute('height');
-
-    if (widthAttr && heightAttr) {
-      const parsedWidth = parseFloat(widthAttr);
-      const parsedHeight = parseFloat(heightAttr);
-      if (Number.isFinite(parsedWidth) && parsedWidth > 0 && Number.isFinite(parsedHeight) && parsedHeight > 0) {
-        svgWidth = parsedWidth;
-        svgHeight = parsedHeight;
-      }
-    }
-
-    if ((!svgWidth || !svgHeight) && svgElement.getAttribute('viewBox')) {
-      const viewBox = svgElement.getAttribute('viewBox');
-      const parts = viewBox!.split(/\s+/).map(Number);
-      if (parts.length === 4) {
-        const viewBoxWidth = parts[2];
-        const viewBoxHeight = parts[3];
-        if (Number.isFinite(viewBoxWidth) && viewBoxWidth > 0 && Number.isFinite(viewBoxHeight) && viewBoxHeight > 0) {
-          svgWidth = viewBoxWidth;
-          svgHeight = viewBoxHeight;
-        }
-      }
-    }
-
-    // getBBox 更接近实际图形边界，可规避 gantt 等图在某些情况下出现的超大虚拟画布尺寸
-    try {
-      const bbox = svgElement.getBBox();
-      if (bbox.width > 0 && bbox.height > 0) {
-        graphicWidth = bbox.width;
-        graphicHeight = bbox.height;
-      }
-    } catch {
-      // 某些浏览器/渲染时机下 getBBox 可能抛错，忽略即可
-    }
-
-    // 如果声明尺寸远大于真实图形尺寸，优先使用真实图形尺寸，避免自动缩放到极小
-    if (svgWidth > 0 && svgHeight > 0 && graphicWidth > 0 && graphicHeight > 0) {
-      const widthInflationRatio = svgWidth / graphicWidth;
-      const heightInflationRatio = svgHeight / graphicHeight;
-      if (widthInflationRatio > 2.5 || heightInflationRatio > 2.5) {
-        svgWidth = graphicWidth;
-        svgHeight = graphicHeight;
-      }
-    }
-
-    if ((!svgWidth || !svgHeight) && graphicWidth > 0 && graphicHeight > 0) {
-      svgWidth = graphicWidth;
-      svgHeight = graphicHeight;
-    }
-
-    if (!svgWidth || !svgHeight) {
-      const bbox = svgElement.getBoundingClientRect();
-      if (bbox.width > 0 && bbox.height > 0) {
-        svgWidth = bbox.width;
-        svgHeight = bbox.height;
-      }
-    }
-
-    return { svgWidth, svgHeight };
-  };
+  const activePointers = useRef(new Map<number, Point>());
+  const pinchStart = useRef<PinchStart | null>(null);
 
   // 缩放控制函数
   const handleZoomIn = () => {
-    const newScale = Math.min(scale + 0.2, 5);
+    const newScale = clampScale(scale + 0.2);
     trackEvent(AnalyticsEvents.ZOOM_IN, {
       scale: newScale
     });
@@ -172,75 +212,50 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
   };
 
   const handleZoomOut = () => {
-    const newScale = Math.max(scale - 0.2, 0.5);
+    const newScale = clampScale(scale - 0.2);
     trackEvent(AnalyticsEvents.ZOOM_OUT, {
       scale: newScale
     });
     setScale(newScale);
   };
 
+  const fitToView = useCallback(() => {
+    const container = containerRef.current;
+    const svgElement = contentRef.current?.querySelector('svg');
+    let nextScale = 1;
+    if (container && svgElement) {
+      const { svgWidth, svgHeight } = getSvgDimensions(svgElement);
+      const { clientWidth, clientHeight } = container;
+      if (clientWidth === 0 || clientHeight === 0) return;
+      if (svgWidth > 0 && svgHeight > 0) {
+        // 目标：让图表占据容器的 75% 空间
+        const fit = Math.min((clientWidth * 0.75) / svgWidth, (clientHeight * 0.75) / svgHeight);
+        nextScale = clampScale(Math.min(3, fit));
+      }
+    }
+    setScale(nextScale);
+    setPosition({ x: 0, y: 0 });
+  }, []);
+
   const handleResetZoom = () => {
     trackEvent(AnalyticsEvents.ZOOM_RESET, {
       previous_scale: scale
     });
-    
-    // 计算合适的缩放比例和位置
-    if (!containerRef.current || !contentRef.current) {
-      setScale(1);
-      setPosition({ x: 0, y: 0 });
-      return;
-    }
-
-    const container = containerRef.current;
-    const content = contentRef.current;
-    const svgElement = content.querySelector('svg');
-    
-    if (!svgElement) {
-      setScale(1);
-      setPosition({ x: 0, y: 0 });
-      return;
-    }
-
-    try {
-      const { svgWidth, svgHeight } = getSvgDimensions(svgElement);
-
-      // 获取容器尺寸
-      const containerWidth = container.clientWidth;
-      const containerHeight = container.clientHeight;
-
-      if (svgWidth > 0 && svgHeight > 0 && containerWidth > 0 && containerHeight > 0) {
-        // 目标：让图表占据容器的 75-80% 空间
-        const targetWidthRatio = 0.75;
-        const targetHeightRatio = 0.75;
-
-        // 计算需要的缩放比例
-        const scaleX = (containerWidth * targetWidthRatio) / svgWidth;
-        const scaleY = (containerHeight * targetHeightRatio) / svgHeight;
-
-        // 取较小的比例，确保图表不会超出容器
-        let autoScale = Math.min(scaleX, scaleY);
-
-        // 限制缩放范围：0.5x 到 3x
-        autoScale = Math.max(0.5, Math.min(3, autoScale));
-
-        // 对于非常小的图表，确保至少放大到 1.2x
-        if (svgWidth < containerWidth * 0.3 && svgHeight < containerHeight * 0.3) {
-          autoScale = Math.max(1.2, autoScale);
-        }
-
-        // 设置缩放和重置位置到中心
-        setScale(autoScale);
-        setPosition({ x: 0, y: 0 });
-      } else {
-        setScale(1);
-        setPosition({ x: 0, y: 0 });
-      }
-    } catch (err) {
-      console.error('Reset zoom calculation error:', err);
-      setScale(1);
-      setPosition({ x: 0, y: 0 });
-    }
+    fitToView();
   };
+
+  // A canvas hidden behind the mobile "Code" tab has no size, so it is fitted once shown
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    let previousWidth = container.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (previousWidth === 0 && container.clientWidth > 0) fitToView();
+      previousWidth = container.clientWidth;
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [fitToView]);
 
   // 滚轮缩放 - 使用 useEffect 添加原生事件监听器
   useEffect(() => {
@@ -251,7 +266,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       e.preventDefault();
       // 降低敏感度：从 0.1 改为 0.03，使缩放更平滑
       const delta = e.deltaY > 0 ? -0.02 : 0.02;
-      setScale(prev => Math.max(0.5, Math.min(5, prev + delta)));
+      setScale(prev => clampScale(prev + delta));
     };
 
     // 添加事件监听器，设置 passive: false 以允许 preventDefault
@@ -279,7 +294,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
   };
 
   // 标注工具 - 开始绘制
-  const handleAnnotationMouseDown = (e: React.MouseEvent) => {
+  const handleAnnotationPointerDown = (e: React.PointerEvent) => {
     if (!selectedTool || selectedTool === 'select') return;
 
     const coords = screenToSVGCoords(e.clientX, e.clientY);
@@ -312,7 +327,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
   };
 
   // 标注工具 - 绘制中
-  const handleAnnotationMouseMove = (e: React.MouseEvent) => {
+  const handleAnnotationPointerMove = (e: React.PointerEvent) => {
     if (!isDrawing || !drawStart) return;
 
     const coords = screenToSVGCoords(e.clientX, e.clientY);
@@ -322,7 +337,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
   };
 
   // 标注工具 - 完成绘制
-  const handleAnnotationMouseUp = (e: React.MouseEvent) => {
+  const handleAnnotationPointerUp = (e: React.PointerEvent) => {
     if (!isDrawing || !drawStart || !selectedTool || selectedTool === 'select') {
       setIsDrawing(false);
       setDrawStart(null);
@@ -398,12 +413,11 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
           };
 
         case 'circle':
-          const radius = Math.sqrt((x - drawStart.x) ** 2 + (y - drawStart.y) ** 2);
           return {
             id: baseId,
             type: 'circle' as const,
             center: drawStart,
-            radius,
+            radius: distance,
             color: primaryColor,
             fill: hexToRgba(primaryColor, 0.1),
             opacity: 0.8,
@@ -440,31 +454,6 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       setCurrentMousePos(null);
     }
   }, [selectedTool]);
-
-  // 通知标注数量变化
-  useEffect(() => {
-    onAnnotationCountChange(annotations.length);
-  }, [annotations.length, onAnnotationCountChange]);
-
-  // 主题切换时更新所有标注的颜色
-  useEffect(() => {
-    const colors = themeConfig.annotationColors;
-    setAnnotations(prev => prev.map(annotation => {
-      // 根据标注类型选择合适的颜色
-      let newColor = colors.primary;
-      if (annotation.type === 'text') {
-        newColor = colors.text;
-      } else if (annotation.id.endsWith('1')) {
-        // 给不同的标注一些颜色变化
-        newColor = colors.secondary;
-      }
-
-      return {
-        ...annotation,
-        color: newColor,
-      } as Annotation;
-    }));
-  }, [themeConfig]);
 
   // 更新标注
   const handleUpdateAnnotation = (id: string, updates: Partial<Annotation>) => {
@@ -583,30 +572,58 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
     }
   };
 
-  // 拖动开始
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return; // 只处理左键
-    if (selectedTool && selectedTool !== 'select') return; // 如果选中了绘制工具，不进行画布拖动
+  const startPan = (point: Point) => {
     setIsDragging(true);
-    setDragStart({ x: e.clientX, y: e.clientY });
+    setDragStart(point);
     dragStartPos.current = { ...position };
-    e.preventDefault();
   };
 
-  // 拖动中
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-    const deltaX = e.clientX - dragStart.x;
-    const deltaY = e.clientY - dragStart.y;
+  const pinchPoints = (): [Point, Point] | null => {
+    const [a, b] = activePointers.current.values();
+    return a && b ? [a, b] : null;
+  };
+
+  // One pointer pans, two pinch-zoom
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0 || (e.target as Element).closest('button')) return;
+    if (selectedTool && selectedTool !== 'select') return; // 绘制工具激活时不拖动画布
+    // A primary pointer starts a new gesture: drop any pointer whose "up" never reached us
+    if (e.isPrimary) activePointers.current.clear();
+    const point = { x: e.clientX, y: e.clientY };
+    activePointers.current.set(e.pointerId, point);
+    const points = pinchPoints();
+    if (points) pinchStart.current = { points, scale, position };
+    else startPan(point);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDragging || !activePointers.current.has(e.pointerId)) return;
+    // Captured on move, not on press, so plain clicks still reach the diagram
+    e.currentTarget.setPointerCapture(e.pointerId);
+    activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const points = pinchPoints();
+    if (points && pinchStart.current && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const next = applyPinch(pinchStart.current, points, {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      });
+      setScale(next.scale);
+      setPosition(next.position);
+      return;
+    }
     setPosition({
-      x: dragStartPos.current.x + deltaX,
-      y: dragStartPos.current.y + deltaY,
+      x: dragStartPos.current.x + e.clientX - dragStart.x,
+      y: dragStartPos.current.y + e.clientY - dragStart.y,
     });
   };
 
-  // 拖动结束
-  const handleMouseUp = () => {
-    setIsDragging(false);
+  const handlePointerEnd = (e: React.PointerEvent) => {
+    activePointers.current.delete(e.pointerId);
+    pinchStart.current = null;
+    const [remaining] = activePointers.current.values();
+    if (remaining) startPan(remaining);
+    else setIsDragging(false);
   };
 
   // 处理右键点击
@@ -618,81 +635,13 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       setSelectedAnnotationId(null);
     }
 
-    const target = e.target as HTMLElement;
-    
-    // 查找被点击的节点元素
-    let nodeElement: HTMLElement | null = target;
-    let nodeId = '';
-    let domId = '';
-    
-    // 向上遍历找到包含节点 ID 的元素
-    while (nodeElement && nodeElement !== contentRef.current) {
-      // 检查 <g> 元素，可能包含各种图表类型的节点
-      if (nodeElement.tagName === 'g' && nodeElement.id) {
-        const rawId = nodeElement.id;
-        domId = rawId; // 保存完整的 DOM ID
-        
-        // 尝试多种模式匹配
-        // 1. Flowchart: "flowchart-A-123"
-        let match = rawId.match(/flowchart-([A-Za-z0-9_]+)-\d+/);
-        
-        // 2. State diagram: "state-已建立-2" 或 "state-SomeName-2" (支持Unicode)
-        if (!match) {
-          match = rawId.match(/^state-(.+?)-\d+$/);
-        }
-        
-        // 3. Sequence diagram: "actor-User-123"
-        if (!match) {
-          match = rawId.match(/^actor-(.+?)-\d+$/);
-        }
-        
-        // 4. 通用格式: "SomeName-123"
-        if (!match) {
-          match = rawId.match(/^([A-Za-z0-9_]+)-\d+$/);
-        }
-        
-        // 5. 其他图表类型的前缀格式
-        if (!match) {
-          match = rawId.match(/^[a-z]+-(.+?)-\d+$/);
-        }
-        
-        if (match) {
-          nodeId = match[1];
-          break;
-        }
-      }
-      
-      // 检查是否是节点元素（通常有 id 属性或特定的 class）
-      if (nodeElement.classList.contains('node') || 
-          nodeElement.classList.contains('actor') ||
-          nodeElement.classList.contains('task') ||
-          nodeElement.classList.contains('section') ||
-          nodeElement.classList.contains('state')) {
-        const rawId = nodeElement.id || nodeElement.getAttribute('data-id') || '';
-        if (rawId) {
-          domId = rawId;
-          // 提取真实的节点ID（去掉前缀和后缀）
-          const match = rawId.match(/flowchart-([A-Za-z0-9_]+)-\d+/) || 
-                       rawId.match(/^state-(.+?)-\d+$/) ||
-                       rawId.match(/^actor-(.+?)-\d+$/) ||
-                       rawId.match(/^([A-Za-z0-9_]+)-\d+$/) ||
-                       rawId.match(/^[a-z]+-(.+?)-\d+$/) ||
-                       rawId.match(/^(.+)$/);
-          nodeId = match ? match[1] : rawId;
-          if (nodeId) break;
-        }
-      }
-      
-      nodeElement = nodeElement.parentElement;
-    }
-    
-    if (nodeId && domId) {
-      console.log('Selected node - ID:', nodeId, 'DOM ID:', domId); // 调试日志
-      setSelectedNodeId(nodeId);
-      setSelectedNodeDomId(domId);
-      setColorPickerPos({ x: e.clientX, y: e.clientY });
-      setShowColorPicker(true);
-    }
+    // Mermaid v13 identifies nodes with data-id; edges carry an "e:" data-ast
+    const node = (e.target as Element).closest('[data-id]');
+    const nodeId = node?.getAttribute('data-id');
+    if (!node || !nodeId || node.getAttribute('data-ast')?.startsWith('e:')) return;
+    setSelectedNodeId(nodeId);
+    setColorPickerPos({ x: e.clientX, y: e.clientY });
+    setShowColorPicker(true);
   };
 
   // 生成边框颜色（比填充色深一些）
@@ -736,7 +685,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
 
   // 应用颜色到节点 - 使用 CSS hack 方式
   const handleApplyColor = (color: string) => {
-    if (!selectedNodeId || !selectedNodeDomId) return;
+    if (!selectedNodeId) return;
     
     // 检测图表类型
     const diagramType = detectDiagramType(code);
@@ -751,9 +700,8 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       // 使用 CSS hack 方式 - 保存颜色映射，不修改代码
       setNodeColors(prev => ({
         ...prev,
-        [selectedNodeDomId]: { fill: color, stroke: strokeColor }
+        [selectedNodeId]: { fill: color, stroke: strokeColor }
       }));
-      console.log(`Applied CSS hack color for ${diagramType} diagram:`, selectedNodeDomId);
     } else {
       // 流程图使用原生 style 命令修改代码
       if (!onCodeChange) return;
@@ -790,10 +738,71 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
     }
   };
 
+  const rasterize = async (transparent: boolean, format: 'png' | 'jpeg') => {
+    const node = contentRef.current;
+    const container = containerRef.current;
+    if (!node || !container) throw new Error('Preview is not mounted');
+
+    // 临时重置 transform，使导出不受当前缩放和平移影响
+    const { transform, transition } = node.style;
+    node.style.transform = 'translate(0px, 0px) scale(1)';
+    node.style.transition = 'none';
+    try {
+      // 等待三帧确保样式已经完全应用
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+
+      let width = node.offsetWidth;
+      let height = node.offsetHeight;
+      const svgElement = node.querySelector('svg');
+      if (svgElement) {
+        inlineTextColors(svgElement);
+        const svgWidth = svgElement.getAttribute('width');
+        const svgHeight = svgElement.getAttribute('height');
+        if (svgWidth && svgHeight) {
+          width = Math.max(parseFloat(svgWidth) + 96, width); // 加上 padding
+          height = Math.max(parseFloat(svgHeight) + 96, height);
+        }
+      }
+
+      const style: Partial<CSSStyleDeclaration> = {
+        transform: 'scale(1)',
+        transformOrigin: 'center',
+        width: `${width}px`,
+        height: `${height}px`,
+      };
+      if (transparent) style.backgroundColor = 'transparent';
+      else Object.assign(style, actualBgStyle);
+
+      const dataUrl = await (format === 'png' ? toPng : toJpeg)(node, {
+        quality: 0.98,
+        backgroundColor: transparent
+          ? undefined
+          : (actualBgStyle?.backgroundColor ?? getComputedStyle(container).backgroundColor),
+        pixelRatio: Math.min(exportScale, MAX_CANVAS_SIDE / Math.max(width, height)),
+        width,
+        height,
+        style,
+        cacheBust: true,
+        skipAutoScale: true,
+        fontEmbedCSS: '', // 跳过字体嵌入以避免跨域错误
+        filter: isExportableNode,
+      });
+      return { dataUrl, width, height };
+    } finally {
+      node.style.transform = transform;
+      node.style.transition = transition;
+    }
+  };
+
+  const showTemporaryError = (message: string) => {
+    setError(message);
+    setTimeout(() => setError(null), 3000);
+  };
+
   useImperativeHandle(ref, () => ({
-    clearAnnotations: () => {
-      setAnnotations([]);
-      setSelectedAnnotationId(null);
+    renderAscii: async () => {
+      const { text } = await mermaid.render('ascii-export', code, { format: 'ascii' });
+      return text;
     },
     refresh: () => {
       // 强制重新渲染预览
@@ -818,395 +827,54 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
     },
     copyImage: async (transparent: boolean) => {
       if (!contentRef.current || !svg) return;
-
-      setCopying(true); // 开始复制Loading
+      setCopying(true);
       setCopySuccess(false);
-
       try {
-        const node = contentRef.current;
-
-        // 保存当前的 transform 和 transition 状态
-        const originalTransform = node.style.transform;
-        const originalTransition = node.style.transition;
-
-        // 临时重置 transform 到居中状态
-        node.style.transform = 'translate(0px, 0px) scale(1)';
-        node.style.transition = 'none';
-
-        // 等待三帧确保样式已经完全应用
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        await new Promise(resolve => requestAnimationFrame(resolve));
-
-        // 强制应用文字样式到 SVG 内联属性，确保复制时正确显示
-        const svgElement = node.querySelector('svg');
-        if (svgElement) {
-          // 获取所有可能的文本元素（更全面的选择器）
-          const textSelectors = [
-            'text',
-            'tspan',
-            '.label',
-            '.nodeLabel',
-            '.edgeLabel',
-            '.labelText',
-            'foreignObject div',
-            'foreignObject span',
-            'foreignObject p'
-          ];
-          
-          textSelectors.forEach(selector => {
-            const elements = svgElement.querySelectorAll(selector);
-            
-            elements.forEach((textEl: any) => {
-              const computedStyle = window.getComputedStyle(textEl);
-              const fillColor = computedStyle.fill;
-              const color = computedStyle.color;
-              
-              // 应用样式
-              if (textEl.tagName === 'text' || textEl.tagName === 'tspan') {
-                const colorToUse = fillColor !== 'none' ? fillColor : color;
-                if (colorToUse && colorToUse !== 'none') {
-                  textEl.setAttribute('fill', colorToUse);
-                }
-              } else if (textEl.tagName === 'DIV' || textEl.tagName === 'SPAN' || textEl.tagName === 'P') {
-                // HTML 元素使用 style.color，并添加 !important
-                if (color && color !== 'none') {
-                  textEl.style.setProperty('color', color, 'important');
-                  textEl.style.setProperty('-webkit-text-fill-color', color, 'important');
-                }
-              }
-              
-              // 也设置到所有子文本元素
-              const childTexts = textEl.querySelectorAll('text, tspan');
-              if (childTexts.length > 0) {
-                childTexts.forEach((child: any) => {
-                  const childColor = fillColor !== 'none' ? fillColor : color;
-                  if (childColor && childColor !== 'none') {
-                    child.setAttribute('fill', childColor);
-                  }
-                });
-              }
-            });
-          });
-          
-          // 额外处理：对所有 foreignObject 设置默认文字颜色
-          const foreignObjects = svgElement.querySelectorAll('foreignObject');
-          foreignObjects.forEach((fo: any) => {
-            const foComputedStyle = window.getComputedStyle(fo);
-            const foColor = foComputedStyle.color;
-            if (foColor && foColor !== 'none') {
-              fo.style.setProperty('color', foColor, 'important');
-            }
-          });
-        }
-
-        // 使用更高的导出倍率以获得更清晰的图片
-        const exportScale = 3; // 3x 分辨率
-
-        // 获取背景色
-        let bgColor = transparent ? undefined : getComputedStyle(containerRef.current!).backgroundColor;
-        if (!transparent && actualBgStyle?.backgroundColor) {
-          bgColor = actualBgStyle.backgroundColor;
-        }
-
-        // 获取SVG元素的实际尺寸（已在上面获取）
-        let targetWidth = node.offsetWidth;
-        let targetHeight = node.offsetHeight;
-
-        if (svgElement) {
-          const svgWidth = svgElement.getAttribute('width');
-          const svgHeight = svgElement.getAttribute('height');
-          if (svgWidth && svgHeight) {
-            targetWidth = Math.max(parseFloat(svgWidth) + 96, node.offsetWidth);
-            targetHeight = Math.max(parseFloat(svgHeight) + 96, node.offsetHeight);
-          }
-        }
-
-        // 设置导出样式
-        const baseStyle: any = {
-          transform: 'scale(1)',
-          transformOrigin: 'center',
-          width: `${targetWidth}px`,
-          height: `${targetHeight}px`,
-        };
-
-        if (!transparent && actualBgStyle) {
-          Object.assign(baseStyle, actualBgStyle);
-        }
-
-        const param = {
-          quality: 0.98,
-          backgroundColor: bgColor,
-          pixelRatio: exportScale,
-          width: targetWidth,
-          height: targetHeight,
-          style: baseStyle,
-          cacheBust: true,
-          skipAutoScale: true,
-          fontEmbedCSS: '',
-          filter: (node: HTMLElement) => {
-            if (node.tagName === 'LINK' && node.getAttribute('rel') === 'stylesheet') {
-              const href = node.getAttribute('href');
-              if (href && (href.includes('fonts.googleapis.com') || href.startsWith('http'))) {
-                return false;
-              }
-            }
-            return true;
-          },
-        };
-
-        // 生成 PNG 图片
-        const dataUrl = await toPng(node, {
-          ...param,
-          backgroundColor: transparent ? undefined : bgColor,
-          style: transparent ? { ...baseStyle, backgroundColor: 'transparent' } : baseStyle
-        });
-
-        // 恢复原来的 transform 状态
-        node.style.transform = originalTransform;
-        node.style.transition = originalTransition;
-
-        // 将 dataUrl 转换为 Blob
-        const response = await fetch(dataUrl);
-        const blob = await response.blob();
-
-        // 复制到剪贴板
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            'image/png': blob
-          })
-        ]);
-
-        // 追踪复制成功
+        const { dataUrl, width, height } = await rasterize(transparent, 'png');
+        const blob = await (await fetch(dataUrl)).blob();
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         trackEvent('copy_image_success', {
-          transparent: transparent,
-          width: targetWidth,
-          height: targetHeight,
+          transparent,
+          width,
+          height,
           has_annotations: annotations.length > 0
         });
-
-        // 显示成功提示
-        setCopying(false);
         setCopySuccess(true);
-
-        // 2秒后隐藏成功提示
-        setTimeout(() => {
-          setCopySuccess(false);
-        }, 2000);
+        setTimeout(() => setCopySuccess(false), 2000);
       } catch (err) {
         console.error('Copy failed', err);
-
-        trackEvent('copy_image_fail', {
-          transparent: transparent,
-          error: (err as Error).message
-        });
-
+        const message = err instanceof Error ? err.message : String(err);
+        trackEvent('copy_image_fail', { transparent, error: message });
+        showTemporaryError(`${t.copyFailed}: ${message}`);
+      } finally {
         setCopying(false);
-        setError(`${t.copyFailed}: ${(err as Error).message}`);
-
-        // 3秒后隐藏错误提示
-        setTimeout(() => {
-          setError(null);
-        }, 3000);
-
-        if (contentRef.current) {
-          contentRef.current.style.transform = `translate(${position.x}px, ${position.y}px) scale(${scale})`;
-          contentRef.current.style.transition = isDragging ? 'none' : 'transform 0.1s ease-out';
-        }
       }
     },
     exportImage: async (transparent: boolean) => {
       if (!contentRef.current || !svg) return;
-      
-      setExporting(true); // 开始导出Loading
-      
+      const extension = transparent ? 'png' : 'jpg';
+      setExporting(true);
       try {
-        const node = contentRef.current;
-        
-        // 保存当前的 transform 和 transition 状态
-        const originalTransform = node.style.transform;
-        const originalTransition = node.style.transition;
-        
-        // 临时重置 transform 到居中状态，不应用任何缩放和位移
-        node.style.transform = 'translate(0px, 0px) scale(1)';
-        node.style.transition = 'none';
-        
-        // 等待三帧确保样式已经完全应用
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        
-        // 强制应用文字样式到 SVG 内联属性，确保导出时正确显示
-        const svgElement = node.querySelector('svg');
-        if (svgElement) {
-          // 获取所有可能的文本元素（更全面的选择器）
-          const textSelectors = [
-            'text',
-            'tspan',
-            '.label',
-            '.nodeLabel',
-            '.edgeLabel',
-            '.labelText',
-            'foreignObject div',
-            'foreignObject span',
-            'foreignObject p'
-          ];
-          
-          textSelectors.forEach(selector => {
-            const elements = svgElement.querySelectorAll(selector);
-            
-            elements.forEach((textEl: any) => {
-              const computedStyle = window.getComputedStyle(textEl);
-              const fillColor = computedStyle.fill;
-              const color = computedStyle.color;
-              
-              // 应用样式
-              if (textEl.tagName === 'text' || textEl.tagName === 'tspan') {
-                const colorToUse = fillColor !== 'none' ? fillColor : color;
-                if (colorToUse && colorToUse !== 'none') {
-                  textEl.setAttribute('fill', colorToUse);
-                }
-              } else if (textEl.tagName === 'DIV' || textEl.tagName === 'SPAN' || textEl.tagName === 'P') {
-                // HTML 元素使用 style.color，并添加 !important
-                if (color && color !== 'none') {
-                  textEl.style.setProperty('color', color, 'important');
-                  textEl.style.setProperty('-webkit-text-fill-color', color, 'important');
-                }
-              }
-              
-              // 也设置到所有子文本元素
-              const childTexts = textEl.querySelectorAll('text, tspan');
-              if (childTexts.length > 0) {
-                childTexts.forEach((child: any) => {
-                  const childColor = fillColor !== 'none' ? fillColor : color;
-                  if (childColor && childColor !== 'none') {
-                    child.setAttribute('fill', childColor);
-                  }
-                });
-              }
-            });
-          });
-          
-          // 额外处理：对所有 foreignObject 设置默认文字颜色
-          const foreignObjects = svgElement.querySelectorAll('foreignObject');
-          foreignObjects.forEach((fo: any) => {
-            const foComputedStyle = window.getComputedStyle(fo);
-            const foColor = foComputedStyle.color;
-            if (foColor && foColor !== 'none') {
-              fo.style.setProperty('color', foColor, 'important');
-            }
-          });
-        }
-        
-        // 使用更高的导出倍率以获得更清晰的图片
-        const exportScale = 3; // 3x 分辨率，更清晰
-        
-        // 获取背景色 - 优先使用 actualBgStyle 中的 backgroundColor
-        let bgColor = transparent ? undefined : getComputedStyle(containerRef.current!).backgroundColor;
-        if (!transparent && actualBgStyle?.backgroundColor) {
-          bgColor = actualBgStyle.backgroundColor;
-        }
-        
-        // 获取SVG元素的实际尺寸（使用已获取的 svgElement）
-        let targetWidth = node.offsetWidth;
-        let targetHeight = node.offsetHeight;
-        
-        // 如果能获取到SVG的实际尺寸，使用它
-        if (svgElement) {
-          const svgWidth = svgElement.getAttribute('width');
-          const svgHeight = svgElement.getAttribute('height');
-          if (svgWidth && svgHeight) {
-            targetWidth = Math.max(parseFloat(svgWidth) + 96, node.offsetWidth); // 加上padding
-            targetHeight = Math.max(parseFloat(svgHeight) + 96, node.offsetHeight);
-          }
-        }
-        
-        // 设置导出样式 - 使用当前选择的背景样式
-        const baseStyle: any = {
-             transform: 'scale(1)',
-             transformOrigin: 'center',
-             width: `${targetWidth}px`,
-             height: `${targetHeight}px`,
-        };
-
-        // 如果不是透明导出，应用当前选择的背景样式
-        if (!transparent && actualBgStyle) {
-          Object.assign(baseStyle, actualBgStyle);
-        }
-
-        const param = {
-             quality: 0.98, // 高质量
-             backgroundColor: bgColor,
-             pixelRatio: exportScale, // 3x分辨率
-             width: targetWidth,
-             height: targetHeight,
-             style: baseStyle,
-             cacheBust: true,
-             skipAutoScale: true, // 禁用自动缩放
-             fontEmbedCSS: '', // 跳过字体嵌入以避免跨域错误
-             filter: (node: HTMLElement) => {
-               // 过滤掉外部样式表以避免 CORS 错误
-               if (node.tagName === 'LINK' && node.getAttribute('rel') === 'stylesheet') {
-                 const href = node.getAttribute('href');
-                 if (href && (href.includes('fonts.googleapis.com') || href.startsWith('http'))) {
-                   return false;
-                 }
-               }
-               return true;
-             },
-        };
-
-        let dataUrl;
-        if (transparent) {
-             dataUrl = await toPng(node, { 
-               ...param, 
-               backgroundColor: undefined,
-               style: { ...baseStyle, backgroundColor: 'transparent' }
-             });
-        } else {
-             dataUrl = await toJpeg(node, param);
-        }
-        
-        // 恢复原来的 transform 状态
-        node.style.transform = originalTransform;
-        node.style.transition = originalTransition;
-        
-        // 下载图片
+        const { dataUrl, width, height } = await rasterize(transparent, transparent ? 'png' : 'jpeg');
         const link = document.createElement('a');
-        link.download = `mermaid-diagram-${Date.now()}.${transparent ? 'png' : 'jpg'}`;
+        link.download = `mermaid-diagram-${Date.now()}.${extension}`;
         link.href = dataUrl;
         link.click();
-        
-        // 追踪导出成功
         trackEvent(AnalyticsEvents.EXPORT_SUCCESS, {
-          format: transparent ? 'png' : 'jpg',
-          transparent: transparent,
-          width: targetWidth,
-          height: targetHeight,
+          format: extension,
+          transparent,
+          width,
+          height,
           has_annotations: annotations.length > 0
         });
-        
         // 短暂延迟后关闭Loading，让用户看到成功反馈
-        setTimeout(() => {
-          setExporting(false);
-        }, 500);
+        setTimeout(() => setExporting(false), 500);
       } catch (err) {
         console.error('Export failed', err);
-        
-        // 追踪导出失败
-        trackEvent(AnalyticsEvents.EXPORT_FAIL, {
-          format: transparent ? 'png' : 'jpg',
-          error: (err as Error).message
-        });
-        
+        const message = err instanceof Error ? err.message : String(err);
+        trackEvent(AnalyticsEvents.EXPORT_FAIL, { format: extension, error: message });
         setExporting(false);
-        alert('导出失败，请查看控制台了解详情。\n错误: ' + (err as Error).message);
-        
-        // 确保即使出错也恢复原状态
-        if (contentRef.current) {
-          contentRef.current.style.transform = `translate(${position.x}px, ${position.y}px) scale(${scale})`;
-          contentRef.current.style.transition = isDragging ? 'none' : 'transform 0.1s ease-out';
-        }
+        showTemporaryError(`${t.exportFailed}: ${message}`);
       }
     }
   }));
@@ -1342,14 +1010,10 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
         
         // Apply node colors via CSS hack
         if (Object.keys(nodeColors).length > 0) {
-          for (const [domId, colors] of Object.entries(nodeColors)) {
+          for (const [nodeId, colors] of Object.entries(nodeColors)) {
+            const node = `[data-id="${nodeId}"]`;
             customStyles += `
-  #${domId} rect,
-  #${domId} circle,
-  #${domId} polygon,
-  #${domId} path:not(.arrowhead):not(.path),
-  #${domId} .note,
-  #${domId} .actor {
+  ${node}${NODE_SHAPES}, ${node} ${NODE_SHAPES} {
     fill: ${colors.fill} !important;
     stroke: ${colors.stroke} !important;
     stroke-width: 2px !important;
@@ -1399,64 +1063,21 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
   useEffect(() => {
     if (!svg || !containerRef.current || !contentRef.current) return;
 
-    // 等待 DOM 更新
-    const timer = setTimeout(() => {
-      const container = containerRef.current;
-      const content = contentRef.current;
-      if (!container || !content) return;
-
-      // 获取 SVG 元素
-      const svgElement = content.querySelector('svg');
-      if (!svgElement) return;
-
-      try {
-        const { svgWidth, svgHeight } = getSvgDimensions(svgElement);
-
-        // 获取容器尺寸
-        const containerWidth = container.clientWidth;
-        const containerHeight = container.clientHeight;
-
-        if (svgWidth > 0 && svgHeight > 0 && containerWidth > 0 && containerHeight > 0) {
-          // 目标：让图表占据容器的 75-80% 空间
-          const targetWidthRatio = 0.75;
-          const targetHeightRatio = 0.75;
-
-          // 计算需要的缩放比例
-          const scaleX = (containerWidth * targetWidthRatio) / svgWidth;
-          const scaleY = (containerHeight * targetHeightRatio) / svgHeight;
-
-          // 取较小的比例，确保图表不会超出容器
-          let autoScale = Math.min(scaleX, scaleY);
-
-          // 限制缩放范围：0.5x 到 3x
-          autoScale = Math.max(0.5, Math.min(3, autoScale));
-
-          // 对于非常小的图表，确保至少放大到 1.2x
-          if (svgWidth < containerWidth * 0.3 && svgHeight < containerHeight * 0.3) {
-            autoScale = Math.max(1.2, autoScale);
-          }
-
-          // 设置缩放
-          setScale(autoScale);
-          setPosition({ x: 0, y: 0 }); // 重置位置到中心
-        }
-      } catch (err) {
-        console.error('Auto-scale calculation error:', err);
-      }
-    }, 150); // 延迟150ms等待DOM完全渲染
-
+    // 延迟150ms等待DOM完全渲染
+    const timer = setTimeout(fitToView, 150);
     return () => clearTimeout(timer);
-  }, [svg]); // 只依赖 svg 变化
+  }, [svg, fitToView]);
 
   return (
     <div 
-        className={`flex-1 min-h-0 overflow-hidden flex relative transition-colors duration-300 ${actualBg}`} 
+        className={`flex-1 min-h-0 overflow-hidden flex relative touch-none select-none [&_input]:select-text transition-colors duration-300 ${actualBg}`} 
         style={actualBgStyle}
         ref={containerRef}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onPointerLeave={handlePointerEnd}
     >
        {/* 错误提示 */}
        {error && (
@@ -1645,12 +1266,6 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
                 setSelectedAnnotationId(null);
               }
             }}
-            onMouseDown={(e) => {
-              // 只处理左键
-              if (e.button === 0 && e.target === e.currentTarget) {
-                // 不阻止事件传播，让画布拖动仍然可以工作
-              }
-            }}
           />
         )}
 
@@ -1673,18 +1288,18 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
             style={{
               pointerEvents: selectedTool !== null && selectedTool !== 'select' ? 'auto' : 'none',
             }}
-            onMouseDown={(e) => {
+            onPointerDown={(e) => {
               if (selectedTool) {
                 // 在绘制模式下，处理绘制
-                handleAnnotationMouseDown(e);
+                handleAnnotationPointerDown(e);
               }
             }}
-            onMouseMove={handleAnnotationMouseMove}
-            onMouseUp={handleAnnotationMouseUp}
+            onPointerMove={handleAnnotationPointerMove}
+            onPointerUp={handleAnnotationPointerUp}
           />
 
           <g
-            transform={`translate(${containerRef.current ? containerRef.current.offsetWidth / 2 : 0}, ${containerRef.current ? containerRef.current.offsetHeight / 2 : 0})`}
+            style={{ transform: 'translate(50%, 50%)' }}
           >
             <g transform={`translate(${position.x}, ${position.y}) scale(${scale})`}>
               {/* 渲染已有标注 */}
