@@ -1,6 +1,7 @@
 import type { MermaidConfig } from 'mermaid';
+import { flatThemes } from './flatThemes';
 
-export type ThemeType = 'linearLight' | 'linearDark' | 'tokyoNight' | 'catppuccin' | 'nord' | 'warmPaper' | 'notion' | 'ghibli' | 'spotless' | 'brutalist' | 'glassmorphism' | 'memphis' | 'softPop' | 'cyberpunk' | 'monochrome' | 'darkMinimal' | 'wireframe' | 'handDrawn' | 'grafana' | 'noir' | 'material' | 'aurora' | 'win95' | 'doodle' | 'organic' | 'hightech' | 'kawaii' | 'geometricCollage';
+export type ThemeType = 'linearLight' | 'linearDark' | 'tokyoNight' | 'catppuccin' | 'nord' | 'warmPaper' | 'notion' | 'ghibli' | 'spotless' | 'brutalist' | 'glassmorphism' | 'memphis' | 'softPop' | 'cyberpunk' | 'monochrome' | 'darkMinimal' | 'wireframe' | 'handDrawn' | 'grafana' | 'noir' | 'material' | 'aurora' | 'win95' | 'doodle' | 'organic' | 'hightech' | 'kawaii' | 'geometricCollage' | keyof typeof flatThemes;
 
 export interface ThemeConfig {
   name: string;
@@ -110,6 +111,7 @@ export const themes: Record<ThemeType, ThemeConfig> = {
       backgroundSize: '20px 20px'
     }
   },
+  ...flatThemes,
   notion: {
     name: 'Notion',
       annotationColors: {
