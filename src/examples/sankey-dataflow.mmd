@@ -1,0 +1,12 @@
+sankey-beta
+
+"${appEvents}","${kafkaStream}",45
+"${erpDb}","${cdcPipeline}",30
+"${partnerApis}","${batchIngest}",15
+"${kafkaStream}","${rawLakehouse}",45
+"${cdcPipeline}","${rawLakehouse}",30
+"${batchIngest}","${rawLakehouse}",15
+"${rawLakehouse}","${curatedMarts}",65
+"${rawLakehouse}","${coldArchive}",25
+"${curatedMarts}","${biAnalytics}",40
+"${curatedMarts}","${ragFeatures}",25

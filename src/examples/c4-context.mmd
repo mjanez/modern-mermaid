@@ -1,0 +1,14 @@
+C4Context
+  title ${title}
+  Person(analyst, "${analyst}", "${analystDesc}")
+  Person(engineer, "${engineer}", "${engineerDesc}")
+  System(platform, "${platform}", "${platformDesc}")
+  System_Ext(idp, "${idp}", "${idpDesc}")
+  System_Ext(erp, "${erp}", "${erpDesc}")
+  System_Ext(llm, "${llm}", "${llmDesc}")
+
+  Rel(analyst, platform, "${relQuery}", "HTTPS")
+  Rel(engineer, platform, "${relDeploy}", "CLI / Git")
+  Rel(platform, idp, "${relAuth}", "OIDC")
+  Rel(erp, platform, "${relCdc}", "TLS")
+  Rel(platform, llm, "${relRag}", "REST")

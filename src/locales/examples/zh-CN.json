@@ -9,7 +9,17 @@
     "gantt": "甘特图",
     "pie": "饼图",
     "git": "Git 图",
-    "chart": "折线图与柱状图"
+    "chart": "折线图与柱状图",
+    "mindmap": "思维导图",
+    "timeline": "时间线",
+    "quadrant": "象限图",
+    "journey": "用户旅程图",
+    "sankey": "桑基图",
+    "kanban": "看板图",
+    "block": "块状架构图",
+    "c4": "C4 架构图",
+    "radar": "雷达图",
+    "strategy": "AI 与战略分析"
   },
   "items": {
     "architecture-cloud": {
@@ -44,6 +54,56 @@
         "orders": "订单服务",
         "db": "主数据库",
         "storage": "对象存储"
+      }
+    },
+    "architecture-genai-rag": {
+      "name": "生成式 AI 与 RAG 平台",
+      "labels": {
+        "identity": "身份与访问控制",
+        "ragPlatform": "GenAI 与 RAG 核心",
+        "analytics": "评测与遥测分析",
+        "users": "企业用户",
+        "sso": "Entra ID · 单点登录",
+        "gateway": "应用网关 · WAF",
+        "orchestrator": "RAG 编排服务",
+        "llm": "Azure OpenAI",
+        "vectordb": "Qdrant 向量库",
+        "docs": "文档语料桶 · Blob",
+        "eval": "Vertex AI · 评测",
+        "warehouse": "BigQuery · 遥测数仓"
+      }
+    },
+    "architecture-aws-serverless": {
+      "name": "AWS 无服务器事件驱动架构",
+      "labels": {
+        "edge": "边缘分发层",
+        "compute": "事件驱动计算",
+        "storage": "无服务器持久化",
+        "client": "Web 与移动端",
+        "cdn": "CloudFront CDN",
+        "assets": "静态资源 · S3",
+        "apigw": "API 网关",
+        "apiFn": "命令函数 Lambda",
+        "queue": "事件队列 · SQS",
+        "workerFn": "异步消费 Lambda",
+        "ordersDb": "DynamoDB 数据表",
+        "archive": "事件归档 · S3"
+      }
+    },
+    "architecture-lakehouse": {
+      "name": "流批一体湖仓数据平台",
+      "labels": {
+        "ingestion": "实时数据接入",
+        "lakehouse": "奖牌分层湖仓",
+        "serving": "数仓服务层",
+        "producers": "业务事件源",
+        "kafka": "Apache Kafka",
+        "rawZone": "Bronze 原始湖 · GCS",
+        "sparkStream": "Spark 流计算",
+        "deltaCurated": "Databricks · Silver",
+        "dbtModels": "dbt Core · Gold",
+        "bigquery": "BigQuery 数据集市",
+        "snowflake": "Snowflake 数据共享"
       }
     },
     "flowchart-login": {
@@ -265,6 +325,219 @@
         "productA": "产品A",
         "productB": "产品B",
         "productC": "产品C"
+      }
+    },
+    "mindmap-governance": {
+      "name": "数据治理与平台核心支柱",
+      "labels": {
+        "root": "企业数据治理平台",
+        "quality": "数据质量",
+        "schemaValidation": "Schema 数据契约",
+        "freshnessSla": "时效性 SLA 监控",
+        "anomalyDetection": "异常波动告警",
+        "security": "安全与隐私合规",
+        "rbacSso": "RBAC 与 Entra 单点登录",
+        "piiMasking": "敏感字段动态脱敏",
+        "auditLogs": "全链路审计日志",
+        "catalog": "元数据与资产目录",
+        "glossary": "业务术语表",
+        "lineage": "字段级数据血缘",
+        "ownership": "领域数据责任制",
+        "selfService": "自助数据服务",
+        "dataProducts": "认证数据产品",
+        "contractsApi": "标准化查询与服务 API"
+      }
+    },
+    "timeline-roadmap": {
+      "name": "平台季度演进路线图",
+      "labels": {
+        "title": "云数据与 AI 平台年度路线图",
+        "q1": "Q1 底座夯实",
+        "q1Identity": "身份与权限治理",
+        "q1Sso": "Entra ID OIDC 统一认证",
+        "q1Rbac": "跨云统一 RBAC 策略",
+        "q1Infra": "核心网络架构",
+        "q1Networking": "Private Link 私网枢纽",
+        "q2": "Q2 目录与质量",
+        "q2Catalog": "元数据自动采集",
+        "q2Lineage": "dbt 与 SQL 自动血缘解析",
+        "q2Glossary": "领域业务术语表上线",
+        "q2Quality": "可靠性 SLA 体系",
+        "q2Sla": "新鲜度与数据契约巡检",
+        "q3": "Q3 生成式 AI 与 RAG",
+        "q3GenAi": "AI 能力平台化",
+        "q3Rag": "企业级知识库 RAG 流水线",
+        "q3Vector": "Qdrant 混合向量检索",
+        "q4": "Q4 FinOps 与规模化",
+        "q4FinOps": "云成本精细治理",
+        "q4Cost": "部门成本分摊数据集市",
+        "q4Tiering": "冷热数据自动分层归档"
+      }
+    },
+    "quadrant-priorities": {
+      "name": "平台建设项目优先级矩阵",
+      "labels": {
+        "title": "平台路线图优先级（业务影响 vs 研发投入）",
+        "lowEffort": "低研发投入",
+        "highEffort": "高研发投入",
+        "lowImpact": "低业务影响",
+        "highImpact": "高业务影响",
+        "q1Strategic": "战略重点投入",
+        "q2QuickWins": "高优速赢项目",
+        "q3LowPriority": "暂缓或排入池中",
+        "q4Reevaluate": "重新审视范围",
+        "itemCatalogSearch": "资产目录语义搜索",
+        "itemCostAlerts": "FinOps 预算超支告警",
+        "itemAutoLineage": "全自动字段级血缘",
+        "itemRagCopilot": "受控数据问答助手",
+        "itemLegacyArchive": "历史冷日志归档迁移",
+        "itemCustomEngine": "自研查询引擎"
+      }
+    },
+    "journey-onboarding": {
+      "name": "开发者自助接入旅程",
+      "labels": {
+        "title": "数据产品开发者入驻与发布旅程",
+        "secAccess": "权限申请",
+        "stepSso": "使用企业 SSO 登录门户",
+        "stepRequest": "申请业务域数据集角色",
+        "stepApproval": "策略引擎自动审批",
+        "secSetup": "开发环境准备",
+        "stepCli": "安装平台 CLI 与 SDK",
+        "stepSandbox": "验证沙箱数仓连通性",
+        "secPublish": "首次投产发布",
+        "stepDbt": "编写并测试 dbt 数据契约",
+        "stepDeploy": "CI 门禁校验并发布目录",
+        "actorDev": "开发者",
+        "actorOwner": "数据管家",
+        "actorPlatform": "平台系统"
+      }
+    },
+    "sankey-dataflow": {
+      "name": "云数据血缘与流量流向图",
+      "labels": {
+        "appEvents": "App Events",
+        "erpDb": "ERP & Core DB",
+        "partnerApis": "Partner APIs",
+        "kafkaStream": "Kafka Stream",
+        "cdcPipeline": "CDC Pipeline",
+        "batchIngest": "Batch Ingest",
+        "rawLakehouse": "Bronze Lakehouse",
+        "curatedMarts": "Silver & Gold Marts",
+        "coldArchive": "Cold Archive & DLQ",
+        "biAnalytics": "BI Analytics",
+        "ragFeatures": "AI & RAG Features"
+      }
+    },
+    "kanban-sprint": {
+      "name": "平台工程迭代看板",
+      "labels": {
+        "todo": "待办事项",
+        "doing": "进行中",
+        "review": "代码评审",
+        "done": "已完成",
+        "taskContract": "制定数据契约 Schema v2 规范",
+        "taskCostTags": "统一 FinOps 成本分摊标签规范",
+        "taskRagStream": "RAG 索引器流式分块流水线",
+        "taskIamAudit": "跨云 IAM 最小权限合规审计",
+        "taskDbtLineage": "dbt 字段级血缘自动同步连接器",
+        "taskEntraOidc": "Entra ID OIDC 生产环境切换",
+        "taskLifecycle": "配置 S3 与 GCS 对象生命周期策略"
+      }
+    },
+    "block-platform": {
+      "name": "分层数据平台块状架构",
+      "labels": {
+        "srcErp": "业务数据库与 ERP",
+        "srcStream": "实时事件流",
+        "srcApis": "SaaS 与合作伙伴 API",
+        "ingestion": "统一数据接入与 CDC 骨干层",
+        "lakehouse": "奖牌分层湖仓存储底座 (Iceberg / Delta)",
+        "governance": "资产目录、血缘与安全策略",
+        "biAnalytics": "BI 报表与经营看板",
+        "aiRag": "生成式 AI 与 RAG 检索",
+        "dataApis": "数据产品服务 API"
+      }
+    },
+    "c4-context": {
+      "name": "云数据平台 C4 系统上下文",
+      "labels": {
+        "title": "企业级数据与 AI 平台 — C4 系统上下文图",
+        "analyst": "业务分析师",
+        "analystDesc": "探索受治理的数据集与核心指标看板",
+        "engineer": "数据工程师",
+        "engineerDesc": "开发并发布数据管道、dbt 模型与数据契约",
+        "platform": "统一数据与 AI 平台",
+        "platformDesc": "提供湖仓一体存储、目录治理与企业级 RAG 接口",
+        "idp": "Microsoft Entra ID",
+        "idpDesc": "企业级单点登录与角色权限身份源",
+        "erp": "核心 ERP 系统",
+        "erpDesc": "订单、计费与客户主数据源头系统",
+        "llm": "托管大模型服务",
+        "llmDesc": "提供向量嵌入生成与可信上下文推理",
+        "relQuery": "查询精选数据集市与目录",
+        "relDeploy": "部署数据结构与转换任务",
+        "relAuth": "校验 OAuth2 / OIDC 令牌",
+        "relCdc": "实时同步 CDC 变更事件",
+        "relRag": "调用受控 RAG 增强推理"
+      }
+    },
+    "radar-maturity": {
+      "name": "平台能力成熟度雷达图",
+      "labels": {
+        "title": "数据与 AI 平台能力成熟度评估",
+        "governance": "数据治理",
+        "reliability": "SRE 可靠性",
+        "selfService": "自助开发体验",
+        "aiReadiness": "AI 与 RAG 就绪度",
+        "finops": "FinOps 成本效能",
+        "current": "当前基线 (Q2)",
+        "target": "年末目标 (Q4)"
+      }
+    },
+    "agentflow-orchestrator": {
+      "name": "多智能体 MCP 协同编排",
+      "labels": {
+        "user": "用户提问",
+        "router": "规划与路由智能体",
+        "agentsFlow": "领域专家智能体组",
+        "retriever": "RAG 检索智能体",
+        "analyst": "SQL 指标分析智能体",
+        "reviewer": "安全护栏校验智能体",
+        "mcpTools": "MCP 工具服务",
+        "output": "可信溯源回答"
+      }
+    },
+    "wardley-ai": {
+      "name": "AI 平台 Wardley 战略地图",
+      "labels": {
+        "title": "企业生成式 AI 平台 Wardley 演进地图",
+        "businessUsers": "企业业务用户",
+        "ragAssistant": "领域知识 RAG 助手",
+        "guardrails": "策略护栏与在线评测",
+        "vectorIndex": "混合向量检索索引",
+        "managedLlm": "基础大模型 API",
+        "cloudGpu": "云端 GPU 算力底座"
+      }
+    },
+    "ishikawa-latency": {
+      "name": "API 尾延迟根因分析（鱼骨图）",
+      "labels": {
+        "effect": "API p99 尾延迟偏高",
+        "catInfra": "基础设施",
+        "coldStarts": "容器实例冷启动",
+        "cpuThrottling": "CPU 配额限流降频",
+        "crossAz": "跨区域网络调用开销",
+        "catDatabase": "数据库层",
+        "missingIndex": "缺少高频复合索引",
+        "lockContention": "热点行锁竞争",
+        "poolExhaustion": "连接池耗尽排队",
+        "catApp": "应用逻辑",
+        "nPlusOne": "ORM N+1 循环查询",
+        "syncRetries": "同步阻塞重试风暴",
+        "catExternal": "外部依赖",
+        "llmRateLimit": "大模型 Token 速率限制",
+        "dnsLookup": "DNS 解析未启用缓存"
       }
     }
   }

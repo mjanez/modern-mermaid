@@ -1,0 +1,18 @@
+block-beta
+  columns 3
+  src1["${srcErp}"] src2["${srcStream}"] src3["${srcApis}"]
+  space:3
+  ing["${ingestion}"]:3
+  space:3
+  store["${lakehouse}"]:2 gov["${governance}"]
+  space:3
+  bi["${biAnalytics}"] ml["${aiRag}"] api["${dataApis}"]
+
+  src1 --> ing
+  src2 --> ing
+  src3 --> ing
+  ing --> store
+  gov --> store
+  store --> bi
+  store --> ml
+  store --> api

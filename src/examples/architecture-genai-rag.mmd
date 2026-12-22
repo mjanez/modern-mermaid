@@ -1,0 +1,27 @@
+architecture-beta
+    group identity(azure:entra-id)[${identity}]
+    group rag(azure:resource-group)[${ragPlatform}]
+    group analytics(cloud)[${analytics}]
+
+    service users(internet)[${users}] in identity
+    service sso(azure:entra-id)[${sso}] in identity
+
+    service gateway(azure:application-gateway)[${gateway}] in rag
+    service orchestrator(azure:container-apps)[${orchestrator}] in rag
+    service llm(azure:openai)[${llm}] in rag
+    service vectordb(logos:qdrant-icon)[${vectordb}] in rag
+    service docs(azure:storage-account)[${docs}] in rag
+
+    service eval(gcp:vertex-ai)[${eval}] in analytics
+    service warehouse(gcp:bigquery)[${warehouse}] in analytics
+
+    users:R --> L:sso
+    sso{group}:B --> T:gateway{group}
+
+    gateway:B --> T:orchestrator
+    orchestrator:R --> L:llm
+    orchestrator:B --> T:vectordb
+    docs:R --> L:vectordb
+
+    llm{group}:R --> L:eval{group}
+    eval:B --> T:warehouse

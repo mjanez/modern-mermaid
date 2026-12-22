@@ -1,0 +1,27 @@
+architecture-beta
+    group edge(cloud)[${edge}]
+    group compute(logos:aws)[${compute}]
+    group storage(database)[${storage}]
+
+    service client(internet)[${client}]
+    service cdn(logos:aws-cloudfront)[${cdn}] in edge
+    service assets(logos:aws-s3)[${assets}] in edge
+
+    service apigw(logos:aws-api-gateway)[${apigw}] in compute
+    service api_fn(logos:aws-lambda)[${apiFn}] in compute
+    service queue(logos:aws-sqs)[${queue}] in compute
+    service worker_fn(logos:aws-lambda)[${workerFn}] in compute
+
+    service orders_db(logos:aws-dynamodb)[${ordersDb}] in storage
+    service archive(logos:aws-s3)[${archive}] in storage
+
+    client:R --> L:cdn{group}
+    cdn:B --> T:assets
+    cdn{group}:R --> L:apigw{group}
+
+    apigw:R --> L:api_fn
+    api_fn:B --> T:queue
+    queue:R --> L:worker_fn
+
+    worker_fn{group}:B --> T:orders_db{group}
+    orders_db:R --> L:archive

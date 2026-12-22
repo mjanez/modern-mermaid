@@ -1,0 +1,25 @@
+architecture-beta
+    group ingestion(cloud)[${ingestion}]
+    group lakehouse(logos:databricks-icon)[${lakehouse}]
+    group serving(database)[${serving}]
+
+    service producers(server)[${producers}] in ingestion
+    service kafka(logos:kafka-icon)[${kafka}] in ingestion
+
+    service raw_gcs(gcp:cloud-storage)[${rawZone}] in lakehouse
+    service spark(logos:apache-spark)[${sparkStream}] in lakehouse
+    service databricks(logos:databricks-icon)[${deltaCurated}] in lakehouse
+    service dbt(logos:dbt-icon)[${dbtModels}] in lakehouse
+
+    service bq(gcp:bigquery)[${bigquery}] in serving
+    service snowflake(logos:snowflake-icon)[${snowflake}] in serving
+
+    producers:R --> L:kafka
+    kafka{group}:B --> T:spark{group}
+
+    raw_gcs:R --> L:spark
+    spark:B --> T:databricks
+    databricks:R --> L:dbt
+
+    dbt{group}:B --> T:bq{group}
+    bq:R --> L:snowflake

@@ -9,7 +9,17 @@
     "gantt": "Diagrama de Gantt",
     "pie": "Gráfico Circular",
     "git": "Gráfico Git",
-    "chart": "Gráficos de Líneas y Barras"
+    "chart": "Gráficos de Líneas y Barras",
+    "mindmap": "Mapa Mental",
+    "timeline": "Línea de Tiempo",
+    "quadrant": "Gráfico de Cuadrantes",
+    "journey": "Mapa de Experiencia",
+    "sankey": "Diagrama de Sankey",
+    "kanban": "Tablero Kanban",
+    "block": "Diagrama de Bloques",
+    "c4": "Arquitectura C4",
+    "radar": "Gráfico de Radar",
+    "strategy": "IA y Estrategia"
   },
   "items": {
     "architecture-cloud": {
@@ -44,6 +54,56 @@
         "orders": "Servicio Pedidos",
         "db": "Base de Datos",
         "storage": "Almacenamiento"
+      }
+    },
+    "architecture-genai-rag": {
+      "name": "Plataforma GenAI y RAG",
+      "labels": {
+        "identity": "Identidad y Acceso",
+        "ragPlatform": "Núcleo GenAI y RAG",
+        "analytics": "Evaluación y Telemetría",
+        "users": "Usuarios Corporativos",
+        "sso": "Entra ID · SSO",
+        "gateway": "App Gateway · WAF",
+        "orchestrator": "Orquestador RAG",
+        "llm": "Azure OpenAI",
+        "vectordb": "Qdrant Vector DB",
+        "docs": "Corpus Docs · Blob",
+        "eval": "Vertex AI · Eval",
+        "warehouse": "BigQuery · Telemetría"
+      }
+    },
+    "architecture-aws-serverless": {
+      "name": "AWS Serverless Orientado a Eventos",
+      "labels": {
+        "edge": "Entrega en el Borde",
+        "compute": "Cómputo por Eventos",
+        "storage": "Persistencia Serverless",
+        "client": "Web y Móvil",
+        "cdn": "CloudFront CDN",
+        "assets": "Activos Estáticos · S3",
+        "apigw": "API Gateway",
+        "apiFn": "Lambda Comandos",
+        "queue": "Cola Eventos · SQS",
+        "workerFn": "Lambda Worker",
+        "ordersDb": "Tablas DynamoDB",
+        "archive": "Archivo Eventos · S3"
+      }
+    },
+    "architecture-lakehouse": {
+      "name": "Plataforma de Streaming y Lakehouse",
+      "labels": {
+        "ingestion": "Ingesta en Tiempo Real",
+        "lakehouse": "Lakehouse Medallion",
+        "serving": "Capa Analítica",
+        "producers": "Productores Eventos",
+        "kafka": "Apache Kafka",
+        "rawZone": "Lago Bronze · GCS",
+        "sparkStream": "Spark Streaming",
+        "deltaCurated": "Databricks · Silver",
+        "dbtModels": "dbt Core · Gold",
+        "bigquery": "Marts BigQuery",
+        "snowflake": "Snowflake Share"
       }
     },
     "flowchart-login": {
@@ -265,6 +325,219 @@
         "productA": "Producto A",
         "productB": "Producto B",
         "productC": "Producto C"
+      }
+    },
+    "mindmap-governance": {
+      "name": "Pilares de Gobierno del Dato",
+      "labels": {
+        "root": "Plataforma de Gobierno del Dato",
+        "quality": "Calidad de Datos",
+        "schemaValidation": "Contratos de Esquema",
+        "freshnessSla": "SLAs de Frescura",
+        "anomalyDetection": "Alertas de Anomalías",
+        "security": "Seguridad y Privacidad",
+        "rbacSso": "RBAC y SSO con Entra",
+        "piiMasking": "Enmascaramiento PII",
+        "auditLogs": "Trazas de Auditoría",
+        "catalog": "Metadatos y Catálogo",
+        "glossary": "Glosario de Negocio",
+        "lineage": "Linaje de Columnas",
+        "ownership": "Responsables de Dominio",
+        "selfService": "Autoservicio Data Mesh",
+        "dataProducts": "Productos de Datos",
+        "contractsApi": "APIs de Consulta"
+      }
+    },
+    "timeline-roadmap": {
+      "name": "Hoja de Ruta Trimestral de Plataforma",
+      "labels": {
+        "title": "Hoja de Ruta Anual de Plataforma Cloud e IA",
+        "q1": "T1 Cimientos",
+        "q1Identity": "Identidad y Acceso",
+        "q1Sso": "Federación OIDC con Entra ID",
+        "q1Rbac": "Políticas RBAC Unificadas",
+        "q1Infra": "Red Corporativa",
+        "q1Networking": "Hub de Private Link",
+        "q2": "T2 Catálogo y Calidad",
+        "q2Catalog": "Descubrimiento de Metadatos",
+        "q2Lineage": "Linaje Automático dbt y SQL",
+        "q2Glossary": "Glosario de Dominios",
+        "q2Quality": "SLAs de Confiabilidad",
+        "q2Sla": "Monitoreo de Frescura y Contratos",
+        "q3": "T3 GenAI y RAG",
+        "q3GenAi": "Habilitación de IA",
+        "q3Rag": "Pipeline Corporativo de RAG",
+        "q3Vector": "Indexación Vectorial en Qdrant",
+        "q4": "T4 FinOps y Escala",
+        "q4FinOps": "Gobierno de Costos",
+        "q4Cost": "Marts de Atribución FinOps",
+        "q4Tiering": "Archivado Automático en Frío"
+      }
+    },
+    "quadrant-priorities": {
+      "name": "Priorización de Iniciativas de Plataforma",
+      "labels": {
+        "title": "Priorización — Impacto vs Esfuerzo",
+        "lowEffort": "Bajo Esfuerzo",
+        "highEffort": "Alto Esfuerzo",
+        "lowImpact": "Bajo Impacto",
+        "highImpact": "Alto Impacto",
+        "q1Strategic": "Apuestas Estratégicas",
+        "q2QuickWins": "Victorias Rápidas",
+        "q3LowPriority": "Posponer / Backlog",
+        "q4Reevaluate": "Reevaluar Alcance",
+        "itemCatalogSearch": "Búsqueda Semántica en Catálogo",
+        "itemCostAlerts": "Alertas Presupuestarias FinOps",
+        "itemAutoLineage": "Linaje Automático de Columnas",
+        "itemRagCopilot": "Copiloto RAG Gobernado",
+        "itemLegacyArchive": "Archivado de Logs Legacy",
+        "itemCustomEngine": "Motor SQL Propio"
+      }
+    },
+    "journey-onboarding": {
+      "name": "Incorporación de Desarrolladores",
+      "labels": {
+        "title": "Viaje de Incorporación al Portal de Datos",
+        "secAccess": "Acceso e Identidad",
+        "stepSso": "Iniciar sesión con SSO",
+        "stepRequest": "Solicitar rol sobre dominio",
+        "stepApproval": "Validación automática de políticas",
+        "secSetup": "Entorno Local",
+        "stepCli": "Instalar CLI y SDK",
+        "stepSandbox": "Conectar entorno Sandbox",
+        "secPublish": "Primer Despliegue",
+        "stepDbt": "Crear y probar contrato dbt",
+        "stepDeploy": "Validación CI y publicación",
+        "actorDev": "Desarrollador",
+        "actorOwner": "Steward",
+        "actorPlatform": "Plataforma"
+      }
+    },
+    "sankey-dataflow": {
+      "name": "Linaje y Flujo de Volumen de Datos",
+      "labels": {
+        "appEvents": "Eventos App",
+        "erpDb": "ERP y BD Core",
+        "partnerApis": "APIs Socios",
+        "kafkaStream": "Stream Kafka",
+        "cdcPipeline": "Pipeline CDC",
+        "batchIngest": "Ingesta Batch",
+        "rawLakehouse": "Lakehouse Bronze",
+        "curatedMarts": "Marts Silver y Gold",
+        "coldArchive": "Archivo Frio y DLQ",
+        "biAnalytics": "Dashboards BI",
+        "ragFeatures": "Features IA y RAG"
+      }
+    },
+    "kanban-sprint": {
+      "name": "Tablero de Sprint de Plataforma",
+      "labels": {
+        "todo": "Pendiente",
+        "doing": "En Curso",
+        "review": "En Revisión",
+        "done": "Completado",
+        "taskContract": "Definir esquema de contrato de datos v2",
+        "taskCostTags": "Estandarizar etiquetas de costos FinOps",
+        "taskRagStream": "Fragmentador streaming para indexador RAG",
+        "taskIamAudit": "Auditoría IAM de mínimo privilegio",
+        "taskDbtLineage": "Conector de linaje de columnas dbt",
+        "taskEntraOidc": "Paso a producción de Entra ID OIDC",
+        "taskLifecycle": "Políticas de ciclo de vida en S3 y GCS"
+      }
+    },
+    "block-platform": {
+      "name": "Arquitectura de Plataforma por Capas",
+      "labels": {
+        "srcErp": "BDs Operacionales y ERP",
+        "srcStream": "Streams de Eventos",
+        "srcApis": "APIs SaaS y Socios",
+        "ingestion": "Capa Unificada de Ingesta y CDC",
+        "lakehouse": "Almacenamiento Lakehouse Medallion (Iceberg / Delta)",
+        "governance": "Catálogo, Linaje y Políticas",
+        "biAnalytics": "BI y Cuadros de Mando",
+        "aiRag": "Inferencia GenAI y RAG",
+        "dataApis": "APIs de Productos de Datos"
+      }
+    },
+    "c4-context": {
+      "name": "Contexto del Sistema C4 de Plataforma",
+      "labels": {
+        "title": "Plataforma Corporativa de Datos e IA — Contexto C4",
+        "analyst": "Analista de Negocio",
+        "analystDesc": "Explora conjuntos de datos gobernados y paneles KPI",
+        "engineer": "Ingeniero de Datos",
+        "engineerDesc": "Publica pipelines, modelos dbt y contratos de datos",
+        "platform": "Plataforma Unificada de Datos e IA",
+        "platformDesc": "Proporciona almacenamiento lakehouse, catálogo y APIs RAG",
+        "idp": "Microsoft Entra ID",
+        "idpDesc": "Proveedor corporativo de identidad SSO y RBAC",
+        "erp": "Sistemas ERP Core",
+        "erpDesc": "Transacciones de pedidos, facturación y clientes",
+        "llm": "Servicio LLM Gestionado",
+        "llmDesc": "Generación de embeddings y respuestas contextuales",
+        "relQuery": "Consulta marts curados y catálogo",
+        "relDeploy": "Despliega esquemas y transformaciones",
+        "relAuth": "Valida tokens OAuth2 / OIDC",
+        "relCdc": "Replica eventos de cambio CDC",
+        "relRag": "Ejecuta consultas RAG fundamentadas"
+      }
+    },
+    "radar-maturity": {
+      "name": "Radar de Madurez de Plataforma",
+      "labels": {
+        "title": "Evaluación de Madurez de Plataforma de Datos e IA",
+        "governance": "Gobierno",
+        "reliability": "Confiabilidad SRE",
+        "selfService": "Autoservicio DX",
+        "aiReadiness": "Preparación IA",
+        "finops": "Eficiencia FinOps",
+        "current": "Estado Actual (T2)",
+        "target": "Estado Objetivo (T4)"
+      }
+    },
+    "agentflow-orchestrator": {
+      "name": "Orquestador Multiagente con MCP",
+      "labels": {
+        "user": "Consulta del Usuario",
+        "router": "Planificador y Router",
+        "agentsFlow": "Equipo de Subagentes",
+        "retriever": "Agente Buscador RAG",
+        "analyst": "Agente SQL y Métricas",
+        "reviewer": "Verificador de Políticas",
+        "mcpTools": "Servidor MCP de Herramientas",
+        "output": "Respuesta Verificada"
+      }
+    },
+    "wardley-ai": {
+      "name": "Mapa Estratégico Wardley de IA",
+      "labels": {
+        "title": "Mapa Wardley de Plataforma GenAI Corporativa",
+        "businessUsers": "Usuarios de Negocio",
+        "ragAssistant": "Asistente RAG de Dominio",
+        "guardrails": "Guardrails y Evaluación",
+        "vectorIndex": "Índice Vectorial Híbrido",
+        "managedLlm": "API de Modelo Fundacional",
+        "cloudGpu": "Cómputo GPU en la Nube"
+      }
+    },
+    "ishikawa-latency": {
+      "name": "Análisis Causa Raíz de Latencia API",
+      "labels": {
+        "effect": "Alta Latencia p99 en API",
+        "catInfra": "Infraestructura",
+        "coldStarts": "Arranque en frío de contenedores",
+        "cpuThrottling": "Limitación de cuota de CPU",
+        "crossAz": "Tráfico entre regiones",
+        "catDatabase": "Base de Datos",
+        "missingIndex": "Índice compuesto faltante",
+        "lockContention": "Contención de bloqueos de fila",
+        "poolExhaustion": "Saturación del pool de conexiones",
+        "catApp": "Aplicación",
+        "nPlusOne": "Consultas N+1 en ORM",
+        "syncRetries": "Reintentos síncronos en cascada",
+        "catExternal": "Dependencias Externas",
+        "llmRateLimit": "Límite de tasa en tokens LLM",
+        "dnsLookup": "Resolución DNS sin caché"
       }
     }
   }

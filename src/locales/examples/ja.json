@@ -9,7 +9,17 @@
     "gantt": "ガントチャート",
     "pie": "円グラフ",
     "git": "Git グラフ",
-    "chart": "折れ線・棒グラフ"
+    "chart": "折れ線・棒グラフ",
+    "mindmap": "マインドマップ",
+    "timeline": "タイムライン",
+    "quadrant": "4象限マトリクス",
+    "journey": "ユーザージャーニー",
+    "sankey": "サンキーダイアグラム",
+    "kanban": "カンバンボード",
+    "block": "ブロック図",
+    "c4": "C4 アーキテクチャ",
+    "radar": "レーダーチャート",
+    "strategy": "AI・戦略マップ"
   },
   "items": {
     "architecture-cloud": {
@@ -44,6 +54,56 @@
         "orders": "注文サービス",
         "db": "メイン DB",
         "storage": "オブジェクトストレージ"
+      }
+    },
+    "architecture-genai-rag": {
+      "name": "生成AI・RAGプラットフォーム",
+      "labels": {
+        "identity": "ID・アクセス管理",
+        "ragPlatform": "生成AI・RAG基盤",
+        "analytics": "評価・テレメトリ",
+        "users": "社内ユーザー",
+        "sso": "Entra ID · SSO",
+        "gateway": "App Gateway · WAF",
+        "orchestrator": "RAG オーケストレーター",
+        "llm": "Azure OpenAI",
+        "vectordb": "Qdrant ベクトルDB",
+        "docs": "文書ストア · Blob",
+        "eval": "Vertex AI · 評価",
+        "warehouse": "BigQuery · ログ分析"
+      }
+    },
+    "architecture-aws-serverless": {
+      "name": "AWS サーバーレス・イベント駆動構成",
+      "labels": {
+        "edge": "エッジ配信",
+        "compute": "イベント駆動コンピュート",
+        "storage": "サーバーレス永続化",
+        "client": "Web・モバイル",
+        "cdn": "CloudFront CDN",
+        "assets": "静的配信 · S3",
+        "apigw": "API Gateway",
+        "apiFn": "受付 Lambda",
+        "queue": "イベントキュー · SQS",
+        "workerFn": "ワーカー Lambda",
+        "ordersDb": "DynamoDB テーブル",
+        "archive": "アーカイブ · S3"
+      }
+    },
+    "architecture-lakehouse": {
+      "name": "ストリーミング＆レイクハウスデータ基盤",
+      "labels": {
+        "ingestion": "リアルタイム収集",
+        "lakehouse": "メダリオン・レイクハウス",
+        "serving": "DWHサービング層",
+        "producers": "イベント送信元",
+        "kafka": "Apache Kafka",
+        "rawZone": "Bronze 層 · GCS",
+        "sparkStream": "Spark Streaming",
+        "deltaCurated": "Databricks · Silver",
+        "dbtModels": "dbt Core · Gold",
+        "bigquery": "BigQuery マート",
+        "snowflake": "Snowflake 共有"
       }
     },
     "flowchart-login": {
@@ -265,6 +325,219 @@
         "productA": "製品A",
         "productB": "製品B",
         "productC": "製品C"
+      }
+    },
+    "mindmap-governance": {
+      "name": "データガバナンスと基盤の柱",
+      "labels": {
+        "root": "データガバナンス基盤",
+        "quality": "データ品質",
+        "schemaValidation": "スキーマ契約検証",
+        "freshnessSla": "データ鮮度SLA",
+        "anomalyDetection": "異常値アラート",
+        "security": "セキュリティと保護",
+        "rbacSso": "RBAC・Entra SSO",
+        "piiMasking": "動的PIIマスキング",
+        "auditLogs": "監査ログ追跡",
+        "catalog": "メタデータ・カタログ",
+        "glossary": "ビジネス用語集",
+        "lineage": "カラム単位リネージ",
+        "ownership": "ドメインオーナー制度",
+        "selfService": "セルフサービス基盤",
+        "dataProducts": "認定データプロダクト",
+        "contractsApi": "クエリ・配信API"
+      }
+    },
+    "timeline-roadmap": {
+      "name": "四半期プラットフォームロードマップ",
+      "labels": {
+        "title": "クラウド・AI基盤 年間ロードマップ",
+        "q1": "Q1 基盤構築",
+        "q1Identity": "認証・認可統合",
+        "q1Sso": "Entra ID OIDCフェデレーション",
+        "q1Rbac": "統合RBACポリシー策定",
+        "q1Infra": "コアネットワーク",
+        "q1Networking": "Private Linkハブ構成",
+        "q2": "Q2 カタログ・品質",
+        "q2Catalog": "メタデータ自動収集",
+        "q2Lineage": "dbt・SQL自動リネージ",
+        "q2Glossary": "ドメイン用語集の公開",
+        "q2Quality": "信頼性SLA運用",
+        "q2Sla": "鮮度・データ契約モニタリング",
+        "q3": "Q3 生成AI・RAG",
+        "q3GenAi": "AI活用基盤",
+        "q3Rag": "社内RAG検索パイプライン",
+        "q3Vector": "Qdrantベクトル検索運用",
+        "q4": "Q4 FinOps・拡張",
+        "q4FinOps": "コストガバナンス",
+        "q4Cost": "部門別コスト配賦マート",
+        "q4Tiering": "コールドストレージ自動階層化"
+      }
+    },
+    "quadrant-priorities": {
+      "name": "施策優先順位マトリクス",
+      "labels": {
+        "title": "基盤施策の優先順位（効果 vs 工数）",
+        "lowEffort": "低工数",
+        "highEffort": "高工数",
+        "lowImpact": "低インパクト",
+        "highImpact": "高インパクト",
+        "q1Strategic": "戦略投資",
+        "q2QuickWins": "クイックウィン",
+        "q3LowPriority": "優先度低・保留",
+        "q4Reevaluate": "スコープ再評価",
+        "itemCatalogSearch": "カタログ意味検索",
+        "itemCostAlerts": "FinOps予算アラート",
+        "itemAutoLineage": "カラム自動リネージ",
+        "itemRagCopilot": "ガバナンス対応RAGコパイロット",
+        "itemLegacyArchive": "旧ログの長期保管移行",
+        "itemCustomEngine": "独自クエリエンジン開発"
+      }
+    },
+    "journey-onboarding": {
+      "name": "開発者オンボーディングジャーニー",
+      "labels": {
+        "title": "データプロダクト開発者オンボーディング",
+        "secAccess": "アクセス申請",
+        "stepSso": "SSOでポータルへログイン",
+        "stepRequest": "ドメイン閲覧権限を申請",
+        "stepApproval": "ポリシー自動承認",
+        "secSetup": "開発環境構築",
+        "stepCli": "CLIとSDKをインストール",
+        "stepSandbox": "サンドボックスDWH接続確認",
+        "secPublish": "初回本番リリース",
+        "stepDbt": "dbtモデルと契約テスト作成",
+        "stepDeploy": "CI検証とカタログ公開",
+        "actorDev": "開発者",
+        "actorOwner": "データスチュワード",
+        "actorPlatform": "基盤システム"
+      }
+    },
+    "sankey-dataflow": {
+      "name": "クラウドデータリネージと流量フロー",
+      "labels": {
+        "appEvents": "App Events",
+        "erpDb": "ERP & Core DB",
+        "partnerApis": "Partner APIs",
+        "kafkaStream": "Kafka Stream",
+        "cdcPipeline": "CDC Pipeline",
+        "batchIngest": "Batch Ingest",
+        "rawLakehouse": "Bronze Lakehouse",
+        "curatedMarts": "Silver & Gold Marts",
+        "coldArchive": "Cold Archive & DLQ",
+        "biAnalytics": "BI Analytics",
+        "ragFeatures": "AI & RAG Features"
+      }
+    },
+    "kanban-sprint": {
+      "name": "プラットフォームスプリントボード",
+      "labels": {
+        "todo": "未着手",
+        "doing": "進行中",
+        "review": "レビュー中",
+        "done": "完了",
+        "taskContract": "データ契約スキーマv2の策定",
+        "taskCostTags": "FinOpsコスト配賦タグの標準化",
+        "taskRagStream": "RAGインデクサーのストリーム分割処理",
+        "taskIamAudit": "マルチクラウドIAM最小権限監査",
+        "taskDbtLineage": "dbtカラムリネージ同期コネクタ",
+        "taskEntraOidc": "Entra ID OIDC本番環境切替",
+        "taskLifecycle": "S3・GCSライフサイクルルール適用"
+      }
+    },
+    "block-platform": {
+      "name": "階層型データ基盤ブロック図",
+      "labels": {
+        "srcErp": "基幹DB・ERP",
+        "srcStream": "イベントストリーム",
+        "srcApis": "SaaS・外部API",
+        "ingestion": "統合インジェスト＆CDCバックボーン",
+        "lakehouse": "メダリオン・レイクハウスストレージ (Iceberg / Delta)",
+        "governance": "カタログ・リネージ・ポリシー管理",
+        "biAnalytics": "BI・経営ダッシュボード",
+        "aiRag": "生成AI・RAG検索推論",
+        "dataApis": "データプロダクトAPI"
+      }
+    },
+    "c4-context": {
+      "name": "クラウドデータ基盤 C4システムコンテキスト",
+      "labels": {
+        "title": "統合データ・AIプラットフォーム — C4システムコンテキスト",
+        "analyst": "ビジネスアナリスト",
+        "analystDesc": "統制されたデータセットとKPIダッシュボードを分析",
+        "engineer": "データエンジニア",
+        "engineerDesc": "パイプライン・dbtモデル・データ契約を開発・公開",
+        "platform": "統合データ＆AIプラットフォーム",
+        "platformDesc": "レイクハウス・カタログ統制・RAG検索APIを提供",
+        "idp": "Microsoft Entra ID",
+        "idpDesc": "全社SSOとロールベース認証プロバイダー",
+        "erp": "基幹ERPシステム",
+        "erpDesc": "受注・請求・顧客マスタのトランザクション源",
+        "llm": "マネージドLLMサービス",
+        "llmDesc": "埋め込みベクトル生成と根拠付き回答生成",
+        "relQuery": "精選マートとカタログを検索",
+        "relDeploy": "スキーマと変換ジョブを配備",
+        "relAuth": "OAuth2 / OIDCトークン検証",
+        "relCdc": "CDC変更イベントをレプリケーション",
+        "relRag": "根拠付きRAGプロンプトを実行"
+      }
+    },
+    "radar-maturity": {
+      "name": "プラットフォーム成熟度レーダー",
+      "labels": {
+        "title": "データ＆AI基盤 成熟度アセスメント",
+        "governance": "ガバナンス",
+        "reliability": "SRE・信頼性",
+        "selfService": "セルフサービス体験",
+        "aiReadiness": "AI・RAG準備度",
+        "finops": "FinOpsコスト効率",
+        "current": "現状ベースライン (Q2)",
+        "target": "目標レベル (Q4)"
+      }
+    },
+    "agentflow-orchestrator": {
+      "name": "マルチエージェントMCPオーケストレーター",
+      "labels": {
+        "user": "ユーザーの質問",
+        "router": "プランナー＆ルーター",
+        "agentsFlow": "専門サブエージェント群",
+        "retriever": "RAG検索エージェント",
+        "analyst": "SQL・指標分析エージェント",
+        "reviewer": "ガードレール検証",
+        "mcpTools": "MCPツールサーバー",
+        "output": "根拠付き回答"
+      }
+    },
+    "wardley-ai": {
+      "name": "AI基盤 Wardley戦略マップ",
+      "labels": {
+        "title": "エンタープライズ生成AI基盤 Wardleyマップ",
+        "businessUsers": "ビジネスユーザー",
+        "ragAssistant": "ドメインRAGアシスタント",
+        "guardrails": "ガードレール・品質評価",
+        "vectorIndex": "ハイブリッドベクトル検索",
+        "managedLlm": "基盤モデルLLM API",
+        "cloudGpu": "クラウドGPUコンピュート"
+      }
+    },
+    "ishikawa-latency": {
+      "name": "APIレイテンシ特性要因図（魚骨図）",
+      "labels": {
+        "effect": "API p99レイテンシ悪化",
+        "catInfra": "インフラ",
+        "coldStarts": "コンテナのコールドスタート",
+        "cpuThrottling": "CPUクォータ制限によるスロットリング",
+        "crossAz": "リージョン間通信オーバーヘッド",
+        "catDatabase": "データベース",
+        "missingIndex": "複合インデックスの欠落",
+        "lockContention": "行ロック競合の発生",
+        "poolExhaustion": "コネクションプール枯渇",
+        "catApp": "アプリケーション",
+        "nPlusOne": "ORMのN+1クエリ発行",
+        "syncRetries": "同期リトライの連鎖",
+        "catExternal": "外部依存サービス",
+        "llmRateLimit": "LLMトークンレート制限",
+        "dnsLookup": "DNSキャッシュ未設定"
       }
     }
   }

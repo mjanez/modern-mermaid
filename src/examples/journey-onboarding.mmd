@@ -1,0 +1,12 @@
+journey
+    title ${title}
+    section ${secAccess}
+      ${stepSso}: 5: ${actorDev}
+      ${stepRequest}: 3: ${actorDev}, ${actorOwner}
+      ${stepApproval}: 4: ${actorPlatform}
+    section ${secSetup}
+      ${stepCli}: 4: ${actorDev}
+      ${stepSandbox}: 5: ${actorDev}
+    section ${secPublish}
+      ${stepDbt}: 4: ${actorDev}
+      ${stepDeploy}: 5: ${actorDev}, ${actorPlatform}

@@ -1,0 +1,13 @@
+agentflow LR
+  user["${user}"] --> router["${router}"]
+  flow agents["${agentsFlow}"]
+    retriever["${retriever}"]
+    analyst["${analyst}"]
+    reviewer["${reviewer}"]
+    retriever --> analyst --> reviewer
+  end
+  connector mcp["${mcpTools}"]
+  router --> retriever
+  analyst --> mcp
+  mcp --> analyst
+  reviewer --> output["${output}"]

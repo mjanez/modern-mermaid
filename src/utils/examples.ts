@@ -27,6 +27,16 @@ export const exampleCategories = {
   pie: 'pie',
   git: 'git',
   chart: 'chart',
+  mindmap: 'mindmap',
+  timeline: 'timeline',
+  quadrant: 'quadrant',
+  journey: 'journey',
+  sankey: 'sankey',
+  kanban: 'kanban',
+  block: 'block',
+  c4: 'c4',
+  radar: 'radar',
+  strategy: 'strategy',
 } as const;
 
 export type ExampleCategory = keyof typeof exampleCategories;
@@ -46,7 +56,13 @@ const exampleLocales: Record<Language, ExampleLocale> = {
 };
 
 const EXAMPLE_REGISTRY: Record<ExampleCategory, readonly ExampleId[]> = {
-  architecture: ['architecture-cloud', 'architecture-microservices'],
+  architecture: [
+    'architecture-cloud',
+    'architecture-microservices',
+    'architecture-genai-rag',
+    'architecture-aws-serverless',
+    'architecture-lakehouse',
+  ],
   flowchart: ['flowchart-login', 'flowchart-simple'],
   sequence: ['sequence-payment', 'sequence-api'],
   class: ['class-ecommerce'],
@@ -56,6 +72,16 @@ const EXAMPLE_REGISTRY: Record<ExampleCategory, readonly ExampleId[]> = {
   pie: ['pie-market'],
   git: ['git-workflow'],
   chart: ['chart-line', 'chart-bar', 'chart-multi'],
+  mindmap: ['mindmap-governance'],
+  timeline: ['timeline-roadmap'],
+  quadrant: ['quadrant-priorities'],
+  journey: ['journey-onboarding'],
+  sankey: ['sankey-dataflow'],
+  kanban: ['kanban-sprint'],
+  block: ['block-platform'],
+  c4: ['c4-context'],
+  radar: ['radar-maturity'],
+  strategy: ['agentflow-orchestrator', 'wardley-ai', 'ishikawa-latency'],
 };
 
 const rawTemplateModules = import.meta.glob('../examples/*.mmd', {

@@ -1,0 +1,16 @@
+wardley-beta
+  title "${title}"
+  anchor "${businessUsers}" [0.95, 0.62]
+  component "${ragAssistant}" [0.80, 0.42]
+  component "${guardrails}" [0.66, 0.35]
+  component "${vectorIndex}" [0.52, 0.58]
+  component "${managedLlm}" [0.36, 0.76]
+  component "${cloudGpu}" [0.18, 0.88]
+
+  "${businessUsers}" -> "${ragAssistant}"
+  "${ragAssistant}" -> "${guardrails}"
+  "${ragAssistant}" -> "${vectorIndex}"
+  "${ragAssistant}" -> "${managedLlm}"
+  "${vectorIndex}" -> "${cloudGpu}"
+  "${managedLlm}" -> "${cloudGpu}"
+  evolve "${vectorIndex}" 0.78

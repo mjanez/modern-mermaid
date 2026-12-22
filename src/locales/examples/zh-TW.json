@@ -9,7 +9,17 @@
     "gantt": "甘特圖",
     "pie": "圓餅圖",
     "git": "Git 圖",
-    "chart": "折線圖與柱狀圖"
+    "chart": "折線圖與柱狀圖",
+    "mindmap": "心智圖",
+    "timeline": "時間軸",
+    "quadrant": "象限圖",
+    "journey": "使用者旅程圖",
+    "sankey": "桑基圖",
+    "kanban": "看板圖",
+    "block": "區塊架構圖",
+    "c4": "C4 架構圖",
+    "radar": "雷達圖",
+    "strategy": "AI 與策略分析"
   },
   "items": {
     "architecture-cloud": {
@@ -44,6 +54,56 @@
         "orders": "訂單服務",
         "db": "主資料庫",
         "storage": "物件儲存"
+      }
+    },
+    "architecture-genai-rag": {
+      "name": "生成式 AI 與 RAG 平台",
+      "labels": {
+        "identity": "身分與存取管理",
+        "ragPlatform": "GenAI 與 RAG 核心",
+        "analytics": "評測與遙測分析",
+        "users": "企業使用者",
+        "sso": "Entra ID · SSO",
+        "gateway": "應用程式閘道 · WAF",
+        "orchestrator": "RAG 編排服務",
+        "llm": "Azure OpenAI",
+        "vectordb": "Qdrant 向量資料庫",
+        "docs": "文件語料庫 · Blob",
+        "eval": "Vertex AI · 評測",
+        "warehouse": "BigQuery · 遙測倉儲"
+      }
+    },
+    "architecture-aws-serverless": {
+      "name": "AWS 無伺服器事件驅動架構",
+      "labels": {
+        "edge": "邊緣傳遞層",
+        "compute": "事件驅動運算",
+        "storage": "無伺服器持久化",
+        "client": "Web 與行動端",
+        "cdn": "CloudFront CDN",
+        "assets": "靜態資源 · S3",
+        "apigw": "API 閘道",
+        "apiFn": "命令函式 Lambda",
+        "queue": "事件佇列 · SQS",
+        "workerFn": "背景處理 Lambda",
+        "ordersDb": "DynamoDB 資料表",
+        "archive": "事件封存 · S3"
+      }
+    },
+    "architecture-lakehouse": {
+      "name": "串流與湖倉一體資料平台",
+      "labels": {
+        "ingestion": "即時資料擷取",
+        "lakehouse": "獎牌分層湖倉",
+        "serving": "資料倉儲服務層",
+        "producers": "業務事件來源",
+        "kafka": "Apache Kafka",
+        "rawZone": "Bronze 原始湖 · GCS",
+        "sparkStream": "Spark 串流運算",
+        "deltaCurated": "Databricks · Silver",
+        "dbtModels": "dbt Core · Gold",
+        "bigquery": "BigQuery 資料市集",
+        "snowflake": "Snowflake 資料共享"
       }
     },
     "flowchart-login": {
@@ -265,6 +325,219 @@
         "productA": "產品A",
         "productB": "產品B",
         "productC": "產品C"
+      }
+    },
+    "mindmap-governance": {
+      "name": "資料治理與平台核心支柱",
+      "labels": {
+        "root": "企業資料治理平台",
+        "quality": "資料品質",
+        "schemaValidation": "Schema 資料契約",
+        "freshnessSla": "即時性 SLA 監控",
+        "anomalyDetection": "異常波動告警",
+        "security": "安全與隱私合規",
+        "rbacSso": "RBAC 與 Entra 單一登入",
+        "piiMasking": "敏感欄位動態遮罩",
+        "auditLogs": "全鏈路稽核軌跡",
+        "catalog": "詮釋資料與資產目錄",
+        "glossary": "商業詞彙表",
+        "lineage": "欄位級資料血緣",
+        "ownership": "領域資料管理員制度",
+        "selfService": "自助式資料服務",
+        "dataProducts": "認證資料產品",
+        "contractsApi": "標準化查詢與服務 API"
+      }
+    },
+    "timeline-roadmap": {
+      "name": "平台季度演進路線圖",
+      "labels": {
+        "title": "雲端資料與 AI 平台年度路線圖",
+        "q1": "Q1 基礎建設",
+        "q1Identity": "身分與權限治理",
+        "q1Sso": "Entra ID OIDC 聯合驗證",
+        "q1Rbac": "跨雲統一 RBAC 原則",
+        "q1Infra": "核心網路架構",
+        "q1Networking": "Private Link 私有網路樞紐",
+        "q2": "Q2 目錄與品質",
+        "q2Catalog": "詮釋資料自動探索",
+        "q2Lineage": "dbt 與 SQL 自動血緣解析",
+        "q2Glossary": "領域商業詞彙表上線",
+        "q2Quality": "可靠度 SLA 體系",
+        "q2Sla": "資料新鮮度與契約巡檢",
+        "q3": "Q3 生成式 AI 與 RAG",
+        "q3GenAi": "AI 能力平台化",
+        "q3Rag": "企業級知識庫 RAG 管線",
+        "q3Vector": "Qdrant 混合向量檢索",
+        "q4": "Q4 FinOps 與規模化",
+        "q4FinOps": "雲端成本精細治理",
+        "q4Cost": "部門成本分攤資料市集",
+        "q4Tiering": "冷熱資料自動分層封存"
+      }
+    },
+    "quadrant-priorities": {
+      "name": "平台專案優先順序矩陣",
+      "labels": {
+        "title": "平台路線圖優先順序（業務影響 vs 研發投入）",
+        "lowEffort": "低研發投入",
+        "highEffort": "高研發投入",
+        "lowImpact": "低業務影響",
+        "highImpact": "高業務影響",
+        "q1Strategic": "策略重點投資",
+        "q2QuickWins": "快速見效專案",
+        "q3LowPriority": "暫緩或排入待辦",
+        "q4Reevaluate": "重新評估範疇",
+        "itemCatalogSearch": "資產目錄語意搜尋",
+        "itemCostAlerts": "FinOps 預算超支告警",
+        "itemAutoLineage": "全自動欄位級血緣",
+        "itemRagCopilot": "受治理 RAG 智慧助手",
+        "itemLegacyArchive": "舊版日誌封存遷移",
+        "itemCustomEngine": "自研查詢引擎"
+      }
+    },
+    "journey-onboarding": {
+      "name": "開發者自助接入旅程",
+      "labels": {
+        "title": "資料產品開發者入駐與發佈旅程",
+        "secAccess": "權限申請",
+        "stepSso": "透過企業 SSO 登入入口網",
+        "stepRequest": "申請業務領域資料集角色",
+        "stepApproval": "原則引擎自動核准",
+        "secSetup": "開發環境準備",
+        "stepCli": "安裝平台 CLI 與 SDK",
+        "stepSandbox": "驗證沙盒倉儲連線",
+        "secPublish": "首次正式環境部署",
+        "stepDbt": "撰寫並測試 dbt 資料契約",
+        "stepDeploy": "CI 驗證並發佈至目錄",
+        "actorDev": "開發者",
+        "actorOwner": "資料管理員",
+        "actorPlatform": "平台系統"
+      }
+    },
+    "sankey-dataflow": {
+      "name": "雲端資料血緣與流量流向圖",
+      "labels": {
+        "appEvents": "App Events",
+        "erpDb": "ERP & Core DB",
+        "partnerApis": "Partner APIs",
+        "kafkaStream": "Kafka Stream",
+        "cdcPipeline": "CDC Pipeline",
+        "batchIngest": "Batch Ingest",
+        "rawLakehouse": "Bronze Lakehouse",
+        "curatedMarts": "Silver & Gold Marts",
+        "coldArchive": "Cold Archive & DLQ",
+        "biAnalytics": "BI Analytics",
+        "ragFeatures": "AI & RAG Features"
+      }
+    },
+    "kanban-sprint": {
+      "name": "平台工程衝刺看板",
+      "labels": {
+        "todo": "待辦事項",
+        "doing": "進行中",
+        "review": "程式碼審查",
+        "done": "已完成",
+        "taskContract": "制定資料契約 Schema v2 規範",
+        "taskCostTags": "統一 FinOps 成本分攤標籤規範",
+        "taskRagStream": "RAG 索引器串流分塊處理管線",
+        "taskIamAudit": "跨雲 IAM 最小權限合規稽核",
+        "taskDbtLineage": "dbt 欄位級血緣自動同步連接器",
+        "taskEntraOidc": "Entra ID OIDC 正式環境切換",
+        "taskLifecycle": "套用 S3 與 GCS 物件生命週期原則"
+      }
+    },
+    "block-platform": {
+      "name": "分層資料平台區塊架構",
+      "labels": {
+        "srcErp": "營運資料庫與 ERP",
+        "srcStream": "即時事件串流",
+        "srcApis": "SaaS 與合作夥伴 API",
+        "ingestion": "統一資料擷取與 CDC 骨幹層",
+        "lakehouse": "獎牌分層湖倉儲存底座 (Iceberg / Delta)",
+        "governance": "資產目錄、血緣與安全原則",
+        "biAnalytics": "BI 報表與高階儀表板",
+        "aiRag": "生成式 AI 與 RAG 檢索",
+        "dataApis": "資料產品服務 API"
+      }
+    },
+    "c4-context": {
+      "name": "雲端資料平台 C4 系統脈絡圖",
+      "labels": {
+        "title": "企業級資料與 AI 平台 — C4 系統脈絡圖",
+        "analyst": "商業分析師",
+        "analystDesc": "探索受治理的資料集與關鍵指標儀表板",
+        "engineer": "資料工程師",
+        "engineerDesc": "開發並發佈資料管線、dbt 模型與資料契約",
+        "platform": "統一資料與 AI 平台",
+        "platformDesc": "提供湖倉一體儲存、目錄治理與企業級 RAG API",
+        "idp": "Microsoft Entra ID",
+        "idpDesc": "企業級單一登入與角色權限身分提供者",
+        "erp": "核心 ERP 系統",
+        "erpDesc": "訂單、帳務與客戶主資料交易系統",
+        "llm": "託管大型語言模型服務",
+        "llmDesc": "提供向量嵌入生成與可信脈絡推論",
+        "relQuery": "查詢精選資料市集與目錄",
+        "relDeploy": "部署資料結構與轉換作業",
+        "relAuth": "驗證 OAuth2 / OIDC 權杖",
+        "relCdc": "即時同步 CDC 異動事件",
+        "relRag": "呼叫受控 RAG 增強推論"
+      }
+    },
+    "radar-maturity": {
+      "name": "平台能力成熟度雷達圖",
+      "labels": {
+        "title": "資料與 AI 平台能力成熟度評估",
+        "governance": "資料治理",
+        "reliability": "SRE 可靠度",
+        "selfService": "自助開發體驗",
+        "aiReadiness": "AI 與 RAG 就緒度",
+        "finops": "FinOps 成本效益",
+        "current": "目前基準 (Q2)",
+        "target": "年度目標 (Q4)"
+      }
+    },
+    "agentflow-orchestrator": {
+      "name": "多代理 MCP 協同編排",
+      "labels": {
+        "user": "使用者提問",
+        "router": "規劃與路由代理",
+        "agentsFlow": "領域專家子代理群",
+        "retriever": "RAG 檢索代理",
+        "analyst": "SQL 指標分析代理",
+        "reviewer": "安全護欄驗證代理",
+        "mcpTools": "MCP 工具伺服器",
+        "output": "具根據之回答"
+      }
+    },
+    "wardley-ai": {
+      "name": "AI 平台 Wardley 策略地圖",
+      "labels": {
+        "title": "企業生成式 AI 平台 Wardley 演進地圖",
+        "businessUsers": "企業業務使用者",
+        "ragAssistant": "領域知識 RAG 助理",
+        "guardrails": "原則護欄與線上評測",
+        "vectorIndex": "混合向量檢索索引",
+        "managedLlm": "基礎大模型 API",
+        "cloudGpu": "雲端 GPU 算力底座"
+      }
+    },
+    "ishikawa-latency": {
+      "name": "API 尾端延遲根因分析（魚骨圖）",
+      "labels": {
+        "effect": "API p99 尾端延遲偏高",
+        "catInfra": "基礎設施",
+        "coldStarts": "容器執行個體冷啟動",
+        "cpuThrottling": "CPU 配額限流降頻",
+        "crossAz": "跨區域網路呼叫開銷",
+        "catDatabase": "資料庫層",
+        "missingIndex": "缺少高頻複合索引",
+        "lockContention": "熱點資料列鎖定競爭",
+        "poolExhaustion": "連線池耗盡排隊",
+        "catApp": "應用程式邏輯",
+        "nPlusOne": "ORM N+1 迴圈查詢",
+        "syncRetries": "同步阻塞重試風暴",
+        "catExternal": "外部相依服務",
+        "llmRateLimit": "大型語言模型速率限制",
+        "dnsLookup": "DNS 解析未啟用快取"
       }
     }
   }
