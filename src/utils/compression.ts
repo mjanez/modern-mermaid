@@ -1,4 +1,6 @@
 import LZString from 'lz-string';
+import type { Annotation } from '../types/annotation';
+import { sanitizeAnnotations, sanitizeNodeColors, type NodeColorMap } from './storage';
 
 /**
  * 压缩字符串为 URL 安全的格式
@@ -35,6 +37,8 @@ export interface ShareParams {
   background?: string;
   font?: string;
   example?: string;
+  annotations?: Annotation[];
+  nodeColors?: NodeColorMap;
 }
 
 export const generateShareURL = (params: ShareParams): string => {
@@ -64,6 +68,20 @@ export const generateShareURL = (params: ShareParams): string => {
   // 如果有 example，也添加（虽然通常 code 和 example 不会同时存在）
   if (params.example) {
     url.searchParams.set('example', params.example);
+  }
+
+  if (params.annotations && params.annotations.length > 0) {
+    const compressedAnnotations = compressToURL(JSON.stringify(params.annotations));
+    if (compressedAnnotations) {
+      url.searchParams.set('a', compressedAnnotations);
+    }
+  }
+
+  if (params.nodeColors && Object.keys(params.nodeColors).length > 0) {
+    const compressedNodeColors = compressToURL(JSON.stringify(params.nodeColors));
+    if (compressedNodeColors) {
+      url.searchParams.set('nc', compressedNodeColors);
+    }
   }
   
   return url.toString();
@@ -105,6 +123,28 @@ export const parseShareURL = (): ShareParams | null => {
     const example = url.searchParams.get('example');
     if (example) {
       params.example = example;
+    }
+
+    const compressedAnnotations = url.searchParams.get('a');
+    if (compressedAnnotations) {
+      try {
+        params.annotations = sanitizeAnnotations(
+          JSON.parse(decompressFromURL(compressedAnnotations)),
+        );
+      } catch {
+        // Ignore malformed annotation payload
+      }
+    }
+
+    const compressedNodeColors = url.searchParams.get('nc');
+    if (compressedNodeColors) {
+      try {
+        params.nodeColors = sanitizeNodeColors(
+          JSON.parse(decompressFromURL(compressedNodeColors)),
+        );
+      } catch {
+        // Ignore malformed node color payload
+      }
     }
     
     // 如果有任何参数，返回结果
