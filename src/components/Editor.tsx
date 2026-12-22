@@ -775,6 +775,7 @@ const Editor: React.FC<EditorProps> = ({ code, onChange, errorLine = null, jumpR
                         aria-selected={isSelected}
                         onMouseDown={(e) => {
                           e.preventDefault();
+                          // eslint-disable-next-line react-hooks/refs -- runs on click, not during render
                           insertFromIconPicker(icon);
                         }}
                         className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-mono rounded-lg transition-colors duration-100 cursor-pointer text-left ${
