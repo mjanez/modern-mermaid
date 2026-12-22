@@ -71,7 +71,7 @@ Procure todos no [catálogo de ícones](https://modern-mermaid.mjanez.dev/docs/i
 - O link para compartilhar contém o diagrama inteiro: quem tiver o link pode lê-lo.
 - As anotações vão no link, mas não aparecem nas imagens exportadas.
 - O texto ASCII funciona com fluxogramas, diagramas de sequência, ER e alguns outros. O editor avisa quando um tipo não tem versão em texto.
-- Clique com o botão direito em um nó para mudar a cor.
+- Clique com o botão direito em um nó, ou mantenha-o pressionado em telas sensíveis ao toque, para mudar a cor.
 | Atalho | Ação |
 |---|---|
 | `Ctrl/Cmd + K` | Procurar um ícone |

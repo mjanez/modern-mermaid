@@ -71,7 +71,7 @@ Search all of them in the [icon catalog](https://modern-mermaid.mjanez.dev/docs/
 - A share link contains the whole diagram, so anyone who has the link can read it.
 - Annotations travel in share links but are not included in exported images.
 - ASCII works for flowcharts, sequence and ER diagrams, and a few other types. The editor tells you when a type has no text version.
-- Right-click a node to change its color.
+- Right-click a node, or touch and hold it, to change its color.
 | Shortcut | Action |
 |---|---|
 | `Ctrl/Cmd + K` | Find an icon |
