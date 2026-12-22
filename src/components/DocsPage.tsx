@@ -17,6 +17,7 @@ import CodeBlock from './CodeBlock';
 import MermaidPreviewSnippet from './MermaidPreviewSnippet';
 import { useLanguage } from '../contexts/LanguageContext';
 import { DIAGRAM_TYPE_DOCS } from '../utils/docsData';
+import { BUILTIN_ICONS, loadPackIcons, type CatalogIcon } from '../utils/iconCatalog';
 import type { AppRoute } from '../App';
 
 export type DocsSection = 'getting-started' | 'diagram-types' | 'icons' | 'shortcuts';
@@ -29,15 +30,6 @@ interface DocsPageProps {
   onNavigate?: (route: AppRoute) => void;
 }
 
-interface CatalogIcon {
-  id: string;
-  pack: 'logos' | 'azure' | 'gcp' | 'builtin';
-  name: string;
-  syntax: string;
-  body: string;
-  viewBox: string;
-}
-
 interface TocItem {
   id: string;
   label: string;
@@ -48,49 +40,6 @@ type PackFilter = 'all' | 'logos' | 'aws' | 'azure' | 'gcp' | 'builtin';
 function isAwsIcon(icon: CatalogIcon): boolean {
   return icon.pack === 'logos' && (icon.name === 'aws' || icon.name.startsWith('aws-'));
 }
-
-const BUILTIN_ICONS: CatalogIcon[] = [
-  {
-    id: 'builtin:cloud',
-    pack: 'builtin',
-    name: 'cloud',
-    syntax: 'cloud',
-    viewBox: '0 0 24 24',
-    body: '<path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
-  },
-  {
-    id: 'builtin:database',
-    pack: 'builtin',
-    name: 'database',
-    syntax: 'database',
-    viewBox: '0 0 24 24',
-    body: '<ellipse cx="12" cy="5" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="1.75"/><path fill="none" stroke="currentColor" stroke-width="1.75" d="M3 5v14a9 3 0 0 0 18 0V5"/><path fill="none" stroke="currentColor" stroke-width="1.75" d="M3 12a9 3 0 0 0 18 0"/>',
-  },
-  {
-    id: 'builtin:disk',
-    pack: 'builtin',
-    name: 'disk',
-    syntax: 'disk',
-    viewBox: '0 0 24 24',
-    body: '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
-  },
-  {
-    id: 'builtin:internet',
-    pack: 'builtin',
-    name: 'internet',
-    syntax: 'internet',
-    viewBox: '0 0 24 24',
-    body: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path fill="none" stroke="currentColor" stroke-width="1.75" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/>',
-  },
-  {
-    id: 'builtin:server',
-    pack: 'builtin',
-    name: 'server',
-    syntax: 'server',
-    viewBox: '0 0 24 24',
-    body: '<rect x="3" y="4" width="18" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="3" y="14" width="18" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="7" cy="17" r="1" fill="currentColor"/>',
-  },
-];
 
 const ARCHITECTURE_SNIPPET = `architecture-beta
   group cloud(azure:subscription)[Azure Cloud]
@@ -138,46 +87,10 @@ const DocsPage: React.FC<DocsPageProps> = ({
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      import('../utils/logoIconPack'),
-      import('../utils/azureIconPack'),
-      import('../utils/gcpIconPack'),
-    ])
-      .then(([{ logosIconPack }, { azureIconPack }, { gcpIconPack }]) => {
+    Promise.all([loadPackIcons('logos'), loadPackIcons('azure'), loadPackIcons('gcp')])
+      .then((packs) => {
         if (!active) return;
-        const mapPack = (
-          pack: {
-            prefix: string;
-            width?: number;
-            height?: number;
-            icons: Record<string, { body: string; width?: number; height?: number; left?: number; top?: number }>;
-          },
-          packKey: 'logos' | 'azure' | 'gcp'
-        ): CatalogIcon[] => {
-          const defaultW = pack.width ?? 64;
-          const defaultH = pack.height ?? 64;
-          return Object.entries(pack.icons).map(([name, data]) => {
-            const left = data.left ?? 0;
-            const top = data.top ?? 0;
-            const width = data.width ?? defaultW;
-            const height = data.height ?? defaultH;
-            return {
-              id: `${packKey}:${name}`,
-              pack: packKey,
-              name,
-              syntax: `${packKey}:${name}`,
-              body: data.body,
-              viewBox: `${left} ${top} ${width} ${height}`,
-            };
-          });
-        };
-
-        setLoadedIcons([
-          ...BUILTIN_ICONS,
-          ...mapPack(logosIconPack, 'logos'),
-          ...mapPack(azureIconPack, 'azure'),
-          ...mapPack(gcpIconPack, 'gcp'),
-        ]);
+        setLoadedIcons([...BUILTIN_ICONS, ...packs.flat()]);
         setLoadingIcons(false);
       })
       .catch(() => {
