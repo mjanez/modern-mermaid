@@ -335,6 +335,36 @@ function flattenSvgForMermaid(body) {
   return cleaned.trim();
 }
 
+function luminance(color) {
+  const [r, g, b] = parseHexColor(color).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** White in these logos is a detail, not lettering on a dark backdrop. */
+const inkDespiteWhite = new Set(['vite', 'cassandra']);
+
+/**
+ * Paints near-black parts with `currentColor` and keeps the brand color in `color`,
+ * so CSS can lighten them on dark themes. Mermaid drops `var()` from icon paints.
+ * Logos that contain white are left alone: their dark areas are its backdrop.
+ */
+function useThemeableInk(name, body) {
+  const paints = [...body.matchAll(/\b(?:fill|stroke)="(#[0-9a-f]{3,6})"/gi)].map((m) => m[1]);
+  if (!inkDespiteWhite.has(name) && paints.some((color) => luminance(color) > 0.8)) return body;
+
+  const themed = body.replace(/\bfill="(#[0-9a-f]{3,6})"/gi, (full, color) =>
+    luminance(color) < 0.05 ? `fill="currentColor" color="${color}"` : full,
+  );
+  if (/<g\b[^>]*\bfill=/i.test(themed)) return themed;
+  return themed.replace(
+    /<(path|rect|circle|ellipse|polygon)\b(?![^>]*\bfill=)/gi,
+    '<$1 fill="currentColor" color="#000000"',
+  );
+}
+
 function normalizeIcon(name) {
   const custom = customBodies[name];
   const source = custom ?? icons.icons[name];
@@ -356,7 +386,7 @@ function normalizeIcon(name) {
   const padRatio = aspect > 2.5 ? 0.08 : 0.14;
   const pad = Math.round(maxDim * padRatio);
 
-  const body = custom ? custom.body : flattenSvgForMermaid(source.body);
+  const body = custom ? custom.body : useThemeableInk(name, flattenSvgForMermaid(source.body));
 
   if (/<defs\b|<mask\b|<clipPath\b|<use\b|url\(#/i.test(body)) {
     throw new Error(`Icon "${name}" still contains unsupported SVG references after flattening.`);

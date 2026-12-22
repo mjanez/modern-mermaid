@@ -29,6 +29,11 @@ body {
   color: #1e1b4b;
 }
 
+/* The canvas follows the diagram theme, not the app theme. */
+.dark [fill='currentColor'][color]:not(.diagram-canvas *) {
+  color: #f4f4f5;
+}
+
 .dark ::selection {
   background-color: rgba(129, 140, 248, 0.25);
   color: #eef2ff;

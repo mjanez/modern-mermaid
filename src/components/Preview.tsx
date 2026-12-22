@@ -15,6 +15,7 @@ import { trackEvent } from './GoogleAnalytics';
 import { AnalyticsEvents } from '../hooks/useAnalytics';
 import { mermaidIconsReady } from '../utils/mermaidIcons';
 import { getArchitectureGroupStyles } from '../utils/architectureStyles';
+import { getThemePalette } from '../utils/themePalette';
 import type { NodeColorMap } from '../utils/storage';
 import { applyPinch, clampScale, type PinchStart } from '../utils/viewport';
 
@@ -989,7 +990,9 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
         }
         
         // Apply custom font via style injection
-        let customStyles = '';
+        let customStyles = getThemePalette(themeConfig).isDark
+          ? "\n  [fill='currentColor'][color] { color: #f4f4f5; }"
+          : '';
         
         // IMPORTANT: Inject complete theme CSS first to ensure proper styling in exports
         if (themeConfig.mermaidConfig.themeCSS) {
@@ -1238,7 +1241,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
        >
          <div 
            ref={contentRef}
-           className="p-12"
+           className="diagram-canvas p-12"
            onContextMenu={handleContextMenu}
           onClick={() => {
             // 点击 Mermaid 图表时取消标注选择
