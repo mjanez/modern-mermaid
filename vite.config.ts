@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { seoPages } from './seo'
 
 function normalizeBasePath(rawBase?: string): string {
   if (!rawBase || rawBase === '/') return '/';
@@ -18,6 +19,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      !isExtension && seoPages(),
       !isExtension && VitePWA({
         registerType: 'autoUpdate',
         manifest: {

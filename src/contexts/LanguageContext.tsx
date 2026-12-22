@@ -14,10 +14,15 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 // 从 URL 获取语言参数
 const getLanguageFromURL = (): Language | null => {
-  const params = new URLSearchParams(window.location.search);
-  const langParam = params.get('lang');
   const validLanguages: Language[] = ['en', 'zh-CN', 'zh-TW', 'ja', 'es', 'pt'];
-  return langParam && validLanguages.includes(langParam as Language) ? (langParam as Language) : null;
+  const base = import.meta.env.BASE_URL || '/';
+  const { pathname, search } = window.location;
+  const pathLang = pathname.startsWith(base) ? pathname.slice(base.length).split('/')[0] : '';
+  return (
+    [new URLSearchParams(search).get('lang'), pathLang].find((lang): lang is Language =>
+      validLanguages.includes(lang as Language),
+    ) ?? null
+  );
 };
 
 // 更新 URL 中的语言参数
