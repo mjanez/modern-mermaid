@@ -32,7 +32,7 @@ Live Experience: [https://modern-mermaid.mjanez.dev/](https://modern-mermaid.mja
 ## ✨ Features
 
 ### 🎨 **Professional Themes**
-- **25+ Beautiful Themes**: Linear Light/Dark, Industrial, Hand Drawn, Studio Ghibli, Retro, and more
+- **35+ Beautiful Themes**: Linear Light/Dark, GitHub, GitLab, Obsidian, Academic Paper, Industrial, Hand Drawn, Studio Ghibli, Retro, and more
 - **Custom Backgrounds**: Gradient, solid colors, and patterns
 - **Font Selection**: Multiple professional fonts including Fira Code, JetBrains Mono, and more
 - **Dark Mode**: Full dark mode support with automatic theme switching
@@ -218,6 +218,11 @@ graph TD
 ```
 
 More examples available in the [examples directory](src/examples/).
+
+### For AI Agents
+
+- [AGENTS.md](AGENTS.md): guidance for working on this codebase
+- [skills/modern-mermaid](skills/modern-mermaid/SKILL.md): skill for creating, validating and sharing diagrams
 
 ---
 
