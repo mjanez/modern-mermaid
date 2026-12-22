@@ -22,7 +22,7 @@ Requires Node.js 20.19+ or 22.12+.
 | `pnpm build:extension` | Chrome extension build in `dist-extension/` |
 | `pnpm icons:generate` | Regenerate `src/utils/logoIconPack.ts` |
 
-Run lint, test and build before considering a change finished. A push to `main` runs all three in CI with `pnpm install --frozen-lockfile` and then deploys to production, so dependency changes must include the updated `pnpm-lock.yaml`.
+Run lint, test and build before considering a change finished. CI runs all three, after `pnpm install --frozen-lockfile`, on every pull request and on every push to `main`, which then deploys to production, so dependency changes must include the updated `pnpm-lock.yaml`.
 
 ## Structure
 
