@@ -119,6 +119,6 @@ These actions have no command-line equivalent, so explain them instead of claimi
 - Load a file: drop a `.mmd`, or a `.md` that contains a Mermaid code block, onto the window.
 - Export: the Export menu produces PNG, JPG, SVG and `.mmd`, with images at 1x to 4x.
 - Copy: the Copy menu copies the image, the code, a Markdown block or ASCII text.
-- Color a node: right-click it, or touch and hold.
+- Color a node: right-click it.
 - Annotate: draw arrows, shapes and text from the toolbar. Annotations travel in share links but are not included in exported images.
 - Save: the Saved menu keeps named diagrams in that browser only.
