@@ -28,7 +28,7 @@ export const useComponentTracking = (componentName: string) => {
 export const useActionTracking = () => {
   const trackAction = (
     actionName: string,
-    params?: Record<string, any>,
+    params?: Record<string, unknown>,
     callback?: () => void
   ) => {
     trackEvent(actionName, params);

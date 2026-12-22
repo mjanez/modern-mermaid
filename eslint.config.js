@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'dist-extension', 'coverage']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -19,5 +19,10 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+  },
+  {
+    // Hooks and analytics helpers live next to their provider component
+    files: ['src/contexts/**/*.tsx', 'src/components/GoogleAnalytics.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

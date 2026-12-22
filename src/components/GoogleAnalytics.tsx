@@ -59,8 +59,8 @@ export default GoogleAnalytics;
 export const trackPageView = (path: string, title?: string) => {
   if (!isAnalyticsEnabled()) return;
 
-  if (typeof window !== 'undefined' && (window as any).gtag) {
-    (window as any).gtag('config', GA_MEASUREMENT_ID, {
+  if (window.gtag) {
+    window.gtag('config', GA_MEASUREMENT_ID, {
       page_path: path,
       page_title: title || document.title,
     });
@@ -77,20 +77,20 @@ export const trackPageView = (path: string, title?: string) => {
  */
 export const trackEvent = (
   eventName: string,
-  eventParams?: Record<string, any>
+  eventParams?: Record<string, unknown>
 ) => {
   if (!isAnalyticsEnabled()) return;
 
-  if (typeof window !== 'undefined' && (window as any).gtag) {
-    (window as any).gtag('event', eventName, eventParams);
+  if (window.gtag) {
+    window.gtag('event', eventName, eventParams);
   }
 };
 
 // 扩展 Window 接口以支持 gtag
 declare global {
   interface Window {
-    dataLayer: any[];
-    gtag: (...args: any[]) => void;
+    dataLayer: unknown[];
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
