@@ -1,289 +1,100 @@
-<a name="readme-top"></a>
+# <img src="public/favicon.svg" width="32" height="32" align="center" alt=""> Modern Mermaid
 
-<div align="center">
+在线 [Mermaid](https://mermaid.js.org/) 图表编辑器。一侧写代码，另一侧看图，选好主题后导出，就能用在文档、幻灯片或 Pull Request 里。无需安装，也不用注册账号。
 
-![Modern Mermaid 横幅](docs/images/banner.svg)
-<!-- 👆 请在此处添加项目横幅截图 -->
+**[打开编辑器](https://modern-mermaid.mjanez.dev/zh-CN/)** · [文档（英文）](https://modern-mermaid.mjanez.dev/docs/)
 
-[![在线演示](https://img.shields.io/badge/演示-在线-brightgreen.svg)](https://modern-mermaid.live/)
-[![Discord](https://img.shields.io/discord/YOUR_DISCORD_ID?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/tGxevHhz)
-[![许可证](https://img.shields.io/badge/许可证-MIT-blue.svg)](LICENSE)
-[![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
-[![Mermaid](https://img.shields.io/badge/Mermaid-13.0_beta-ff3670?logo=mermaid)](https://mermaid.js.org/)
+[English](README.md) · [Español](README.es.md) · [Português](README.pt.md) · [日本語](README.ja.md) · 简体中文
 
-**现代化、强大且美观的 Mermaid.js 图表编辑器和预览器**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
+  <img src="docs/images/editor-light.png" alt="Modern Mermaid 界面：左侧是 AWS 架构的代码，右侧是渲染出的图表">
+</picture>
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [Español](README.es.md) | [Português](README.pt.md)
+## 这个分支增加了什么
 
-[🎯 特性](#特性) • [🚀 快速开始](#快速开始) • [📖 文档](#文档) • [🤝 贡献](#贡献)
+本项目是 [gotoailab/modern_mermaid](https://github.com/gotoailab/modern_mermaid) 的扩展分支。编辑器、实时预览、标注工具和其中 24 个主题来自原项目，本版本在此基础上做了以下扩展：
 
-</div>
+|  | 原项目 | 本分支 |
+|---|---|---|
+| Mermaid | 11 | 13（测试版） |
+| 主题 | 24 | 38 |
+| 架构图图标 | Mermaid 自带的 5 个 | 新增 240 个，包括 Azure、AWS 和 Google Cloud |
+| 编辑器 | 语法高亮 | 新增自动补全、撤销历史、图标搜索和拖入文件 |
+| 导出 | PNG 和 JPG | 新增 SVG、`.mmd` 和 ASCII 文本，图片支持 1x 到 4x |
+| 分享链接 | 代码、主题、背景和字体 | 新增标注和节点颜色 |
+| 本地保存 | 无 | 恢复上次的内容，并可按名称保存图表 |
+| 触摸屏 | 不支持 | 拖动平移、双指缩放，小屏幕上用标签页切换 |
 
----
+另外还有一份[参考文档](https://modern-mermaid.mjanez.dev/docs/)，其中的示例可以直接在编辑器中打开。
 
-在线体验: [https://modern-mermaid.live/](https://modern-mermaid.live/)
+## 主题
 
-<img src="docs/images/screenshot-merphis.png" width="100%" alt="merphis"/>
-
-<a name="features"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## ✨ 特性
-
-### 🎨 **专业主题**
-- **10+ 精美主题**：线性明/暗、工业风、手绘风、吉卜力风、复古风等
-- **自定义背景**：渐变、纯色和图案
-- **字体选择**：多种专业字体，包括 Fira Code、JetBrains Mono 等
-- **深色模式**：完整的深色模式支持，自动主题切换
-
-### ⚡ **强大编辑器**
-- **语法高亮**：实时 Mermaid 语法高亮，关键字彩色标注
-- **行号显示**：清晰的行号，便于引用
-- **自动补全**：智能的 Mermaid 语法建议
-- **可调整面板**：可调整编辑器和预览面板大小
-
-### 🖼️ **高级导出**
-- **高质量导出**：导出 PNG（透明）或 JPG（带背景）格式图表
-- **剪贴板复制**：一键复制图表到剪贴板，可选带/不带背景
-- **自定义分辨率**：3 倍分辨率导出，获得超清晰图像
-- **批量导出**：一次导出多个图表
-
-### 🎯 **标注工具**
-- **绘图工具**：箭头、矩形、圆形、直线和文本标注
-- **颜色自定义**：自定义标注颜色以匹配主题
-- **多语言支持**：界面支持 6 种语言
-
-### 🔧 **交互功能**
-- **实时预览**：输入即渲染
-- **自动缩放**：图表自动缩放以适应视口
-- **缩放和平移**：使用鼠标/触控板平滑缩放和平移
-- **全屏模式**：专注编辑体验
-- **节点着色**：右键点击节点更改颜色
-
-### 📊 **支持的图表类型**
-- 流程图
-- 时序图
-- 类图
-- 状态图
-- 实体关系图
-- 用户旅程图
-- 甘特图
-- 饼图
-- Git 图
-- 思维导图
-- 时间轴图
-- 象限图
-- XY 图表
-- 还有更多！
-
----
-
-## 🖼️ 截图
-
-<details>
-<summary>点击展开截图</summary>
-
-### 主界面
-![主界面](docs/images/screenshot-main.png)
-<!-- 👆 请添加主界面截图 -->
-
-### 部分主题展示
-
-<br/>
+同一张流程图在 38 个主题中的 6 个下的效果。点击任意一张即可在编辑器中打开。
 
 <table>
   <tr>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=brutalist&example=flowchart-simple"><img src="docs/images/screenshot-brutalist.png" alt="brutalist"/></a><br/><b>Brutalist</b></td>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=cyberpunk&example=sequence-payment"><img src="docs/images/screenshot-cyberpunk.png" alt="cyberpunk"/></a><br/><b>Cyberpunk</b></td>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=ghibli&example=pie-market"><img src="docs/images/screenshot-ghibli.png" alt="ghibli"/></a><br/><b>Ghibli</b></td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=githubDark&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-githubDark.png" alt="GitHub Dark"></a><br>GitHub Dark</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=gitlabLight&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-gitlabLight.png" alt="GitLab Light"></a><br>GitLab Light</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=academic&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-academic.png" alt="Academic Paper"></a><br>Academic Paper</td>
   </tr>
   <tr>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=memphis&example=flowchart-simple"><img src="docs/images/screenshot-merphis.png" alt="merphis"/></a><br/><b>Merphis</b></td>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=spotless&example=flowchart-simple"><img src="docs/images/screenshot-spotless.png" alt="spotless"/></a><br/><b>Spotless</b></td>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=handDrawn&example=pie-market"><img src="docs/images/screenshot-handdrawn.png" alt="handdrawn"/></a><br/><b>HandDrawn</b></td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=solarizedLight&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-solarizedLight.png" alt="Solarized Light"></a><br>Solarized Light</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=ghibli&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-ghibli.png" alt="Studio Ghibli"></a><br>Studio Ghibli</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=brutalist&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-brutalist.png" alt="Brutalist"></a><br>Brutalist</td>
   </tr>
 </table>
 
-</details>
+## 云架构图标
 
----
+在 `architecture-beta` 图表中，用 `图标包:名称` 的格式指定图标：
 
-<a name="quick-start"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+```text
+architecture-beta
+  group cloud(azure:subscription)[Azure]
+  service api(azure:container-apps)[API] in cloud
+  service db(azure:postgresql)[Database] in cloud
 
-## 🚀 快速开始
-
-### 前置要求
-
-- Node.js 20.19+ 或 22.12+
-- npm、pnpm 或 yarn
-
-### 安装
-
-```bash
-# 克隆仓库
-git clone https://github.com/mjanez/modern-mermaid.git
-cd modern-mermaid
-
-# 安装依赖（推荐使用 pnpm）
-pnpm install
-
-# 或使用 npm
-npm install
-
-# 或使用 yarn
-yarn install
+  api:R --> L:db
 ```
 
-### 开发
+可以在[图标目录](https://modern-mermaid.mjanez.dev/docs/icons)中搜索全部图标，也可以在编辑器中按 `Ctrl/Cmd + K`。这些图标包属于 Modern Mermaid，GitHub 和其他 Mermaid 渲染工具可能无法显示，这时请把图表导出为图片。
 
-```bash
-# 启动开发服务器
-pnpm dev
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/icons-dark.png">
+  <img src="docs/images/icons-light.png" alt="带搜索框和图标包筛选的图标目录">
+</picture>
 
-# 应用将在 http://localhost:5173 可用
-```
+## 使用须知
 
-### 生产构建
-
-```bash
-# 构建 Web 生产版本
-pnpm build
-
-# 预览生产构建
-pnpm preview
-```
-
-### 浏览器扩展
-
-```bash
-# 构建为 Chrome 扩展程序
-pnpm build:extension
-
-# 扩展程序将生成在 dist-extension 目录中
-```
-
----
-
-## 🛠️ 技术栈
-
-| 技术 | 版本 | 用途 |
-|------|------|------|
-| **React** | 19.2 | UI 框架 |
-| **TypeScript** | 5.9 | 类型安全 |
-| **Vite** | 7.2 | 构建工具 |
-| **Tailwind CSS** | 4.1 | 样式 |
-| **Mermaid.js** | 13.0 (beta) | 图表渲染 |
-| **Lucide React** | 0.554 | 图标 |
-| **html-to-image** | 1.11 | 图片导出 |
-
----
-
-<a name="documentation"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## 📖 文档
-
-### 基本使用
-
-1. **输入 Mermaid 代码**：在左侧编辑器面板中输入您的 Mermaid 图表代码
-2. **查看实时预览**：图表在右侧实时渲染
-3. **自定义**：从工具栏选择主题、背景和字体
-4. **标注**：使用标注工具突出重要部分
-5. **导出**：以您喜欢的格式下载或复制图表
-
-### 键盘快捷键
+- 草稿和已保存的图表只存在你的浏览器里，清除网站数据后就会丢失。
+- 分享链接包含完整的图表内容，任何拿到链接的人都能看到。
+- 标注会随分享链接一起传递，但不会出现在导出的图片中。
+- ASCII 文本支持流程图、时序图、ER 图和其他几种类型。遇到不支持的类型，编辑器会提示。
+- 右键点击节点可以更改颜色。
 
 | 快捷键 | 操作 |
-|--------|------|
-| `Ctrl/Cmd + S` | 下载图表 |
-| `Ctrl/Cmd + C` | 复制到剪贴板 |
-| `Ctrl/Cmd + Z` | 撤销 |
-| `Ctrl/Cmd + Y` | 重做 |
-| `Esc` | 退出全屏 |
+|---|---|
+| `Ctrl/Cmd + K` | 查找图标 |
+| `Ctrl/Cmd + /` | 注释或取消注释 |
+| `Ctrl/Cmd + Z`, `Ctrl/Cmd + Shift + Z` | 撤销、重做 |
+| `Esc` | 退出全屏或关闭菜单 |
 
-### 示例图表
+## 本地运行
 
-```mermaid
-graph TD
-    A[开始] --> B{能正常工作吗?}
-    B -- 是 --> C[太好了!]
-    B -- 否 --> D[调试]
-    D --> A
+需要 Node.js 20.19+ 或 22.12+，以及 pnpm。
+
+```bash
+git clone https://github.com/mjanez/modern-mermaid.git
+cd modern-mermaid
+pnpm install
+pnpm dev
 ```
 
-更多示例请查看 [示例目录](src/examples/)。
+编辑器地址为 http://localhost:5173。如需作为 Chrome 扩展使用，请运行 `pnpm build:extension`，然后在 `chrome://extensions` 中开启开发者模式并加载 `dist-extension` 文件夹。
 
----
+提交 Pull Request 之前，请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，并运行 `pnpm lint`、`pnpm test` 和 `pnpm build`。编程智能体可参考 [AGENTS.md](AGENTS.md)，以及用本编辑器创建图表的[技能说明](skills/modern-mermaid/SKILL.md)。
 
-<a name="contributing"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## 许可证与致谢
 
-## 🤝 贡献
-
-我们欢迎贡献！以下是您可以帮助的方式：
-
-### 贡献方式
-
-- 🐛 **报告错误**：提交 issue 描述错误
-- 💡 **建议功能**：分享您对新功能的想法
-- 📝 **改进文档**：帮助我们改进文档
-- 🌍 **翻译**：添加更多语言支持
-- 💻 **代码贡献**：提交 pull request
-
-### 开发流程
-
-1. Fork 仓库
-2. 创建您的特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交您的更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 开启 Pull Request
-
-### 代码风格
-
-- 遵循现有的代码风格
-- 提交前运行 `pnpm lint`
-- 编写有意义的提交信息
-- 为新功能添加测试
-
----
-
-## 🌟 Star 历史
-
-[![Star History Chart](https://api.star-history.com/svg?repos=mjanez/modern-mermaid&type=Date)](https://star-history.com/#mjanez/modern-mermaid&Date)
-
----
-
-## 📄 许可证
-
-本项目采用 MIT 许可证 - 详见 [LICENSE](LICENSE) 文件。
-
----
-
-## 🙏 致谢
-
-- [Mermaid.js](https://mermaid.js.org/) - 出色的图表库
-- [React](https://reactjs.org/) - UI 框架
-- [Tailwind CSS](https://tailwindcss.com/) - 样式框架
-- [Vite](https://vitejs.dev/) - 构建工具
-- 所有[贡献者](https://github.com/mjanez/modern-mermaid/graphs/contributors)
-
----
-
-## 📞 联系与支持
-
-- 🌐 **网站**：[modern-mermaid.live](https://modern-mermaid.live/)
-- 💬 **Discord**：[加入我们的社区](https://discord.gg/tGxevHhz)
-- 🐛 **Issues**：[GitHub Issues](https://github.com/mjanez/modern-mermaid/issues)
-- 📧 **邮箱**：support@gotoailab.com
-
----
-
-<div align="center">
-
-**由 Modern Mermaid 团队用 ❤️ 打造**
-
-[⬆ 返回顶部](#readme-top)
-
-</div>
-
+与原项目一样采用 [MIT](LICENSE) 许可证。感谢 [gotoailab/modern_mermaid](https://github.com/gotoailab/modern_mermaid) 及其贡献者为这个编辑器打下基础，也感谢 [Mermaid](https://mermaid.js.org/) 团队开发的图表引擎。

@@ -1,280 +1,99 @@
-<a name="readme-top"></a>
+# <img src="public/favicon.svg" width="32" height="32" align="center" alt=""> Modern Mermaid
 
-<div align="center">
+[Mermaid](https://mermaid.js.org/) ダイアグラムのオンラインエディタです。片側にコードを書くと、もう片側に図が表示されます。テーマを選んで書き出せば、ドキュメント、スライド、プルリクエストでそのまま使えます。インストールもアカウント登録も不要です。
 
-![Modern Mermaid バナー](docs/images/banner.svg)
-<!-- 👆 プロジェクトバナーのスクリーンショットをここに追加してください -->
+**[エディタを開く](https://modern-mermaid.mjanez.dev/ja/)** · [ドキュメント（英語）](https://modern-mermaid.mjanez.dev/docs/)
 
-[![ライブデモ](https://img.shields.io/badge/デモ-オンライン-brightgreen.svg)](https://modern-mermaid.live/)
-[![Discord](https://img.shields.io/discord/YOUR_DISCORD_ID?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/tGxevHhz)
-[![ライセンス](https://img.shields.io/badge/ライセンス-MIT-blue.svg)](LICENSE)
-[![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
-[![Mermaid](https://img.shields.io/badge/Mermaid-13.0_beta-ff3670?logo=mermaid)](https://mermaid.js.org/)
+[English](README.md) · [Español](README.es.md) · [Português](README.pt.md) · 日本語 · [简体中文](README.zh-CN.md)
 
-**モダンで強力、そして美しい Mermaid.js ダイアグラムエディター＆プレビューアー**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
+  <img src="docs/images/editor-light.png" alt="左に AWS 構成のコード、右に描画された図を表示した Modern Mermaid">
+</picture>
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [Español](README.es.md) | [Português](README.pt.md)
+## このフォークで追加したもの
 
-[🎯 機能](#機能) • [🚀 クイックスタート](#クイックスタート) • [📖 ドキュメント](#ドキュメント) • [🤝 コントリビューション](#コントリビューション)
+このプロジェクトは [gotoailab/modern_mermaid](https://github.com/gotoailab/modern_mermaid) を拡張したフォークです。エディタ、ライブプレビュー、注釈、24 種類のテーマは元のプロジェクトによるものです。このバージョンでは次の点を拡張しています。
 
-</div>
+|  | オリジナル | このフォーク |
+|---|---|---|
+| Mermaid | 11 | 13（ベータ版） |
+| テーマ | 24 | 38 |
+| アーキテクチャ図のアイコン | Mermaid 標準の 5 個 | Azure、AWS、Google Cloud などを含む 240 個を追加 |
+| エディタ | 構文ハイライト | 自動補完、元に戻す履歴、アイコン検索、ファイルのドロップを追加 |
+| 書き出し | PNG、JPG | SVG、`.mmd`、ASCII テキストを追加。画像は 1x から 4x |
+| 共有リンク | コード、テーマ、背景、フォント | 注釈とノードの色を追加 |
+| ローカル保存 | なし | 前回の作業を復元し、名前を付けて図を保存 |
+| タッチ操作 | 非対応 | ドラッグで移動、ピンチで拡大縮小、小さな画面ではタブ切り替え |
 
----
+エディタで開ける例を載せた[リファレンス](https://modern-mermaid.mjanez.dev/docs/)も追加しています。
 
-ライブ体験: [https://modern-mermaid.live/](https://modern-mermaid.live/)
+## テーマ
 
-<img src="docs/images/screenshot-merphis.png" width="100%" alt="merphis"/>
-
-<a name="features"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## ✨ 機能
-
-### 🎨 **プロフェッショナルテーマ**
-- **10以上の美しいテーマ**：リニアライト/ダーク、インダストリアル、手描き、スタジオジブリ、レトロなど
-- **カスタム背景**：グラデーション、ソリッドカラー、パターン
-- **フォント選択**：Fira Code、JetBrains Mono などの複数のプロフェッショナルフォント
-- **ダークモード**：自動テーマ切り替えを備えた完全なダークモードサポート
-
-### ⚡ **強力なエディター**
-- **シンタックスハイライト**：リアルタイム Mermaid シンタックスハイライト、カラーコードされたキーワード
-- **行番号**：参照しやすい明確な行番号
-- **オートコンプリート**：Mermaid シンタックスのスマート提案
-- **リサイズ可能なパネル**：エディターとプレビューペインのサイズ調整可能
-
-### 🖼️ **高度なエクスポート**
-- **高品質エクスポート**：PNG（透明）または JPG（背景付き）でダイアグラムをエクスポート
-- **クリップボードコピー**：背景あり/なしでダイアグラムをクリップボードにワンクリックコピー
-- **カスタム解像度**：3倍解像度でエクスポートし、クリスタルクリアな画像を取得
-- **バッチエクスポート**：複数のダイアグラムを一度にエクスポート
-
-### 🎯 **注釈ツール**
-- **描画ツール**：矢印、長方形、円、線、テキスト注釈
-- **色のカスタマイズ**：テーマに合わせて注釈の色をカスタマイズ
-- **多言語サポート**：6言語で利用可能なインターフェース
-
-### 🔧 **インタラクティブ機能**
-- **ライブプレビュー**：入力するとリアルタイムでレンダリング
-- **自動スケーリング**：ダイアグラムが自動的にビューポートに合わせてスケール
-- **ズーム＆パン**：マウス/トラックパッドでスムーズなズームとパン制御
-- **フルスクリーンモード**：集中できる編集体験
-- **ノードの色付け**：ノードを右クリックして色を変更
-
-### 📊 **サポートされているダイアグラムタイプ**
-- フローチャート＆フロー図
-- シーケンス図
-- クラス図
-- ステート図
-- エンティティリレーションシップ図
-- ユーザージャーニー図
-- ガントチャート
-- 円グラフ
-- Git グラフ
-- マインドマップ
-- タイムライン図
-- クアドラントチャート
-- XY チャート
-- さらに多数！
-
----
-
-## 🖼️ スクリーンショット
-
-<details>
-<summary>スクリーンショットを展開</summary>
-
-### メインインターフェース
-![メインインターフェース](docs/images/screenshot-main.png)
-<!-- 👆 メインインターフェースのスクリーンショットを追加してください -->
-
-### テーマギャラリー
-
-<br/>
+同じフローチャートを、38 種類のうち 6 種類のテーマで表示した例です。選択するとエディタで開きます。
 
 <table>
   <tr>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=brutalist&example=flowchart-simple"><img src="docs/images/screenshot-brutalist.png" alt="brutalist"/></a><br/><b>Brutalist</b></td>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=cyberpunk&example=sequence-payment"><img src="docs/images/screenshot-cyberpunk.png" alt="cyberpunk"/></a><br/><b>Cyberpunk</b></td>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=ghibli&example=pie-market"><img src="docs/images/screenshot-ghibli.png" alt="ghibli"/></a><br/><b>Ghibli</b></td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=githubDark&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-githubDark.png" alt="GitHub Dark"></a><br>GitHub Dark</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=gitlabLight&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-gitlabLight.png" alt="GitLab Light"></a><br>GitLab Light</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=academic&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-academic.png" alt="Academic Paper"></a><br>Academic Paper</td>
   </tr>
   <tr>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=memphis&example=flowchart-simple"><img src="docs/images/screenshot-merphis.png" alt="merphis"/></a><br/><b>Merphis</b></td>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=spotless&example=flowchart-simple"><img src="docs/images/screenshot-spotless.png" alt="spotless"/></a><br/><b>Spotless</b></td>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=handDrawn&example=pie-market"><img src="docs/images/screenshot-handdrawn.png" alt="handdrawn"/></a><br/><b>HandDrawn</b></td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=solarizedLight&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-solarizedLight.png" alt="Solarized Light"></a><br>Solarized Light</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=ghibli&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-ghibli.png" alt="Studio Ghibli"></a><br>Studio Ghibli</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=brutalist&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-brutalist.png" alt="Brutalist"></a><br>Brutalist</td>
   </tr>
 </table>
 
-</details>
+## クラウド構成図のアイコン
 
----
+`architecture-beta` の図で、アイコンを `パック名:アイコン名` の形で指定します。
 
-<a name="quick-start"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+```text
+architecture-beta
+  group cloud(azure:subscription)[Azure]
+  service api(azure:container-apps)[API] in cloud
+  service db(azure:postgresql)[Database] in cloud
 
-## 🚀 クイックスタート
+  api:R --> L:db
+```
 
-### 前提条件
+すべてのアイコンは[アイコンカタログ](https://modern-mermaid.mjanez.dev/docs/icons)で検索できます。エディタで `Ctrl/Cmd + K` を押しても探せます。これらのパックは Modern Mermaid 独自のものなので、GitHub などほかの Mermaid 表示環境では表示されないことがあります。その場合は画像として書き出してください。
 
-- Node.js 20.19+ または 22.12+
-- npm、pnpm、または yarn
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/icons-dark.png">
+  <img src="docs/images/icons-light.png" alt="検索欄とパック別フィルターのあるアイコンカタログ">
+</picture>
 
-### インストール
+## 知っておきたいこと
+
+- 下書きと保存した図はブラウザ内に残ります。サイトデータを消去すると失われます。
+- 共有リンクには図の内容がすべて含まれます。リンクを知っている人は誰でも内容を読めます。
+- 注釈は共有リンクに含まれますが、書き出した画像には入りません。
+- ASCII 出力は、フローチャート、シーケンス図、ER 図など一部の種類で使えます。対応していない種類の場合はエディタが知らせます。
+- ノードの色は右クリックで変更できます。
+| ショートカット | 操作 |
+|---|---|
+| `Ctrl/Cmd + K` | アイコンを探す |
+| `Ctrl/Cmd + /` | 行のコメントを切り替える |
+| `Ctrl/Cmd + Z`, `Ctrl/Cmd + Shift + Z` | 元に戻す、やり直す |
+| `Esc` | 全画面表示を終了、またはメニューを閉じる |
+
+## ローカルで動かす
+
+Node.js 20.19 以上または 22.12 以上と、pnpm が必要です。
 
 ```bash
-# リポジトリをクローン
 git clone https://github.com/mjanez/modern-mermaid.git
 cd modern-mermaid
-
-# 依存関係をインストール（pnpm 推奨）
 pnpm install
-
-# または npm を使用
-npm install
-
-# または yarn を使用
-yarn install
-```
-
-### 開発
-
-```bash
-# 開発サーバーを起動
 pnpm dev
-
-# アプリは http://localhost:5173 で利用可能になります
 ```
 
-### 本番ビルド
+エディタは http://localhost:5173 で開きます。Chrome 拡張機能として使うには、`pnpm build:extension` を実行し、`chrome://extensions` でデベロッパーモードを有効にして `dist-extension` フォルダを読み込みます。
 
-```bash
-# 本番用にビルド
-pnpm build
+プルリクエストを送る前に [CONTRIBUTING.md](CONTRIBUTING.md) を読み、`pnpm lint`、`pnpm test`、`pnpm build` を実行してください。コーディングエージェント向けには [AGENTS.md](AGENTS.md) と、このエディタで図を作るための[スキル](skills/modern-mermaid/SKILL.md)があります。
 
-# 本番ビルドをプレビュー
-pnpm preview
-```
+## ライセンスと謝辞
 
----
-
-## 🛠️ 技術スタック
-
-| 技術 | バージョン | 目的 |
-|------|-----------|------|
-| **React** | 19.2 | UI フレームワーク |
-| **TypeScript** | 5.9 | 型安全性 |
-| **Vite** | 7.2 | ビルドツール |
-| **Tailwind CSS** | 4.1 | スタイリング |
-| **Mermaid.js** | 13.0 (beta) | ダイアグラムレンダリング |
-| **Lucide React** | 0.554 | アイコン |
-| **html-to-image** | 1.11 | 画像エクスポート |
-
----
-
-<a name="documentation"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## 📖 ドキュメント
-
-### 基本的な使用方法
-
-1. **Mermaid コードを入力**：左側のエディターパネルに Mermaid ダイアグラムコードを入力
-2. **ライブプレビューを確認**：右側でダイアグラムがリアルタイムでレンダリング
-3. **カスタマイズ**：ツールバーからテーマ、背景、フォントを選択
-4. **注釈を追加**：注釈ツールを使用して重要な部分を強調
-5. **エクスポート**：お好みの形式でダイアグラムをダウンロードまたはコピー
-
-### キーボードショートカット
-
-| ショートカット | アクション |
-|---------------|----------|
-| `Ctrl/Cmd + S` | ダイアグラムをダウンロード |
-| `Ctrl/Cmd + C` | クリップボードにコピー |
-| `Ctrl/Cmd + Z` | 元に戻す |
-| `Ctrl/Cmd + Y` | やり直す |
-| `Esc` | フルスクリーンを終了 |
-
-### サンプルダイアグラム
-
-```mermaid
-graph TD
-    A[開始] --> B{動作していますか?}
-    B -- はい --> C[素晴らしい!]
-    B -- いいえ --> D[デバッグ]
-    D --> A
-```
-
-その他の例は [examples ディレクトリ](src/examples/) で利用可能です。
-
----
-
-<a name="contributing"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## 🤝 コントリビューション
-
-私たちはコントリビューションを歓迎します！以下の方法でご協力いただけます：
-
-### コントリビューション方法
-
-- 🐛 **バグ報告**：バグを説明する issue を開く
-- 💡 **機能提案**：新機能のアイデアを共有
-- 📝 **ドキュメント改善**：ドキュメントの改善にご協力ください
-- 🌍 **翻訳**：より多くの言語サポートを追加
-- 💻 **コード貢献**：プルリクエストを送信
-
-### 開発プロセス
-
-1. リポジトリをフォーク
-2. フィーチャーブランチを作成 (`git checkout -b feature/AmazingFeature`)
-3. 変更をコミット (`git commit -m 'Add some AmazingFeature'`)
-4. ブランチにプッシュ (`git push origin feature/AmazingFeature`)
-5. プルリクエストを開く
-
-### コードスタイル
-
-- 既存のコードスタイルに従う
-- コミット前に `pnpm lint` を実行
-- 意味のあるコミットメッセージを書く
-- 新機能にはテストを追加
-
----
-
-## 🌟 Star 履歴
-
-[![Star History Chart](https://api.star-history.com/svg?repos=mjanez/modern-mermaid&type=Date)](https://star-history.com/#mjanez/modern-mermaid&Date)
-
----
-
-## 📄 ライセンス
-
-このプロジェクトは MIT ライセンスの下でライセンスされています - 詳細は [LICENSE](LICENSE) ファイルをご覧ください。
-
----
-
-## 🙏 謝辞
-
-- [Mermaid.js](https://mermaid.js.org/) - 素晴らしいダイアグラムライブラリ
-- [React](https://reactjs.org/) - UI フレームワーク
-- [Tailwind CSS](https://tailwindcss.com/) - スタイリングフレームワーク
-- [Vite](https://vitejs.dev/) - ビルドツール
-- すべての[コントリビューター](https://github.com/mjanez/modern-mermaid/graphs/contributors)
-
----
-
-## 📞 お問い合わせ＆サポート
-
-- 🌐 **ウェブサイト**：[modern-mermaid.live](https://modern-mermaid.live/)
-- 💬 **Discord**：[コミュニティに参加](https://discord.gg/tGxevHhz)
-- 🐛 **Issues**：[GitHub Issues](https://github.com/mjanez/modern-mermaid/issues)
-- 📧 **メール**：support@gotoailab.com
-
----
-
-<div align="center">
-
-**Modern Mermaid チームが ❤️ を込めて制作**
-
-[⬆ トップに戻る](#readme-top)
-
-</div>
-
+元のプロジェクトと同じ [MIT](LICENSE) ライセンスです。このエディタの土台を作った [gotoailab/modern_mermaid](https://github.com/gotoailab/modern_mermaid) とそのコントリビューター、そして描画エンジンを開発している [Mermaid](https://mermaid.js.org/) チームに感謝します。

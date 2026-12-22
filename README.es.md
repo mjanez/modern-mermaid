@@ -1,278 +1,99 @@
-<div align="center">
+# <img src="public/favicon.svg" width="32" height="32" align="center" alt=""> Modern Mermaid
 
-![Banner de Modern Mermaid](docs/images/banner.svg)
-<!-- 👆 Agregue la captura de pantalla del banner del proyecto aquí -->
+Editor online de diagramas [Mermaid](https://mermaid.js.org/). Escribe el código a un lado, mira el diagrama al otro, elige un tema y expórtalo para tu documentación, una presentación o un pull request. No hay que instalar nada ni crear una cuenta.
 
-[![Demo en Vivo](https://img.shields.io/badge/demo-en%20línea-brightgreen.svg)](https://modern-mermaid.live/)
-[![Discord](https://img.shields.io/discord/YOUR_DISCORD_ID?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/tGxevHhz)
-[![Licencia](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
-[![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
-[![Mermaid](https://img.shields.io/badge/Mermaid-13.0_beta-ff3670?logo=mermaid)](https://mermaid.js.org/)
+**[Abrir el editor](https://modern-mermaid.mjanez.dev/es/)** · [Documentación](https://modern-mermaid.mjanez.dev/docs/)
 
-**Un editor y visor de diagramas Mermaid.js moderno, potente y hermoso**
+[English](README.md) · Español · [Português](README.pt.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [Español](README.es.md) | [Português](README.pt.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
+  <img src="docs/images/editor-light.png" alt="Modern Mermaid con el código de una arquitectura de AWS a la izquierda y el diagrama a la derecha">
+</picture>
 
-[🎯 Características](#características) • [🚀 Inicio Rápido](#inicio-rápido) • [📖 Documentación](#documentación) • [🤝 Contribuir](#contribuir)
+## Qué añade este fork
 
-</div>
+Este proyecto es un fork ampliado de [gotoailab/modern_mermaid](https://github.com/gotoailab/modern_mermaid). Del original vienen el editor, la vista previa en vivo, las anotaciones y 24 de los temas. Esta versión parte de ahí:
 
----
+|  | Original | Este fork |
+|---|---|---|
+| Mermaid | 11 | 13 (beta) |
+| Temas | 24 | 38 |
+| Iconos de arquitectura | Los 5 que incluye Mermaid | 240 más, entre ellos los de Azure, AWS y Google Cloud |
+| Editor | Resaltado de sintaxis | Además, autocompletado, historial para deshacer, buscador de iconos y carga de archivos al soltarlos |
+| Exportación | PNG y JPG | Además, SVG, `.mmd` y texto ASCII, con imágenes de 1x a 4x |
+| Enlaces para compartir | Código, tema, fondo y fuente | Además, anotaciones y colores de los nodos |
+| Guardado local | No tiene | Recupera la última sesión y guarda diagramas con nombre |
+| Pantallas táctiles | Sin soporte | Arrastrar para mover, pellizcar para ampliar y pestañas en pantallas pequeñas |
 
-Experiencia en Vivo: [https://modern-mermaid.live/](https://modern-mermaid.live/)
+También incluye una [documentación de referencia](https://modern-mermaid.mjanez.dev/docs/) con ejemplos que se abren en el editor.
 
-<img src="docs/images/screenshot-merphis.png" width="100%" alt="merphis"/>
+## Temas
 
-<a name="features"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## ✨ Características
-
-### 🎨 **Temas Profesionales**
-- **Más de 10 Temas Hermosos**: Linear Claro/Oscuro, Industrial, Dibujado a Mano, Studio Ghibli, Retro y más
-- **Fondos Personalizados**: Degradados, colores sólidos y patrones
-- **Selección de Fuentes**: Múltiples fuentes profesionales incluyendo Fira Code, JetBrains Mono y más
-- **Modo Oscuro**: Soporte completo de modo oscuro con cambio automático de tema
-
-### ⚡ **Editor Potente**
-- **Resaltado de Sintaxis**: Resaltado de sintaxis Mermaid en tiempo real con palabras clave codificadas por colores
-- **Números de Línea**: Numeración de líneas clara para fácil referencia
-- **Autocompletado**: Sugerencias inteligentes para la sintaxis de Mermaid
-- **Paneles Redimensionables**: Tamaños ajustables del editor y panel de vista previa
-
-### 🖼️ **Exportación Avanzada**
-- **Exportación de Alta Calidad**: Exportar diagramas en PNG (transparente) o JPG (con fondo)
-- **Copia al Portapapeles**: Copiar diagramas al portapapeles con un clic con/sin fondo
-- **Resolución Personalizada**: Exportar a 3x de resolución para imágenes cristalinas
-- **Exportación por Lotes**: Exportar múltiples diagramas a la vez
-
-### 🎯 **Herramientas de Anotación**
-- **Herramientas de Dibujo**: Flechas, rectángulos, círculos, líneas y anotaciones de texto
-- **Personalización de Colores**: Personalizar colores de anotación para que coincidan con tu tema
-- **Soporte Multiidioma**: Interfaz disponible en 6 idiomas
-
-### 🔧 **Funciones Interactivas**
-- **Vista Previa en Vivo**: Renderizado en tiempo real mientras escribes
-- **Escalado Automático**: Los diagramas se escalan automáticamente para ajustarse al viewport
-- **Zoom y Panorámica**: Controles suaves de zoom y panorámica con mouse/trackpad
-- **Modo Pantalla Completa**: Experiencia de edición sin distracciones
-- **Coloración de Nodos**: Clic derecho en nodos para cambiar colores
-
-### 📊 **Tipos de Diagramas Soportados**
-- Diagramas de Flujo
-- Diagramas de Secuencia
-- Diagramas de Clases
-- Diagramas de Estado
-- Diagramas de Relación de Entidades
-- Diagramas de Viaje de Usuario
-- Gráficos de Gantt
-- Gráficos de Pastel
-- Gráficos Git
-- Mapas Mentales
-- Diagramas de Línea de Tiempo
-- Gráficos de Cuadrante
-- Gráficos XY
-- ¡Y más!
-
----
-
-## 🖼️ Capturas de Pantalla
-
-<details>
-<summary>Haga clic para expandir las capturas de pantalla</summary>
-
-### Interfaz Principal
-![Interfaz Principal](docs/images/screenshot-main.png)
-<!-- 👆 Agregue captura de pantalla de la interfaz principal -->
-
-### Galería de Temas
-
-<br/>
+El mismo diagrama en seis de los 38 temas. Pulsa uno para abrirlo en el editor.
 
 <table>
   <tr>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=brutalist&example=flowchart-simple"><img src="docs/images/screenshot-brutalist.png" alt="brutalist"/></a><br/><b>Brutalist</b></td>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=cyberpunk&example=sequence-payment"><img src="docs/images/screenshot-cyberpunk.png" alt="cyberpunk"/></a><br/><b>Cyberpunk</b></td>
-    <td width="33%"><a target="_blank" href="https://modern-mermaid.live/?theme=ghibli&example=pie-market"><img src="docs/images/screenshot-ghibli.png" alt="ghibli"/></a><br/><b>Ghibli</b></td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=githubDark&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-githubDark.png" alt="GitHub Dark"></a><br>GitHub Dark</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=gitlabLight&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-gitlabLight.png" alt="GitLab Light"></a><br>GitLab Light</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=academic&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-academic.png" alt="Academic Paper"></a><br>Academic Paper</td>
   </tr>
   <tr>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=memphis&example=flowchart-simple"><img src="docs/images/screenshot-merphis.png" alt="merphis"/></a><br/><b>Merphis</b></td>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=spotless&example=flowchart-simple"><img src="docs/images/screenshot-spotless.png" alt="spotless"/></a><br/><b>Spotless</b></td>
-    <td><a target="_blank" href="https://modern-mermaid.live/?theme=handDrawn&example=pie-market"><img src="docs/images/screenshot-handdrawn.png" alt="handdrawn"/></a><br/><b>HandDrawn</b></td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=solarizedLight&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-solarizedLight.png" alt="Solarized Light"></a><br>Solarized Light</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=ghibli&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-ghibli.png" alt="Studio Ghibli"></a><br>Studio Ghibli</td>
+    <td width="33%"><a href="https://modern-mermaid.mjanez.dev/?theme=brutalist&amp;c=GYGw9g7gxgFghgJwC4AIAyAlAUClVFIDaAwgQLooC0lAfCgA5wCWAJgN4AKzLA-AL44G3KrQA%2BATQCmAZ1EppMJvUIBlRfRRgELSQjKDGrETVEA5MHISSkCAJ6EM1u0NsBbSQDsk%2B3FZu3jPAIsIA"><img src="docs/images/theme-brutalist.png" alt="Brutalist"></a><br>Brutalist</td>
   </tr>
 </table>
 
-</details>
+## Iconos de arquitectura cloud
 
----
+Escribe el icono como `paquete:nombre` en cualquier diagrama `architecture-beta`:
 
-<a name="quick-start"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+```text
+architecture-beta
+  group cloud(azure:subscription)[Azure]
+  service api(azure:container-apps)[API] in cloud
+  service db(azure:postgresql)[Database] in cloud
 
-## 🚀 Inicio Rápido
+  api:R --> L:db
+```
 
-### Requisitos Previos
+Puedes buscarlos todos en el [catálogo de iconos](https://modern-mermaid.mjanez.dev/docs/icons) o pulsar `Ctrl/Cmd + K` en el editor. Estos paquetes son propios de Modern Mermaid, así que GitHub y otros visores de Mermaid pueden no mostrarlos. En esos casos, exporta el diagrama como imagen.
 
-- Node.js 20.19+ o 22.12+
-- npm, pnpm, o yarn
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/icons-dark.png">
+  <img src="docs/images/icons-light.png" alt="Catálogo de iconos con buscador y filtros por paquete">
+</picture>
 
-### Instalación
+## Conviene saber
+
+- Los borradores y los diagramas guardados se quedan en tu navegador. Si borras los datos del sitio, se pierden.
+- El enlace para compartir contiene el diagrama completo: quien tenga el enlace puede leerlo.
+- Las anotaciones viajan en el enlace, pero no aparecen en las imágenes exportadas.
+- El texto ASCII funciona con diagramas de flujo, de secuencia, ER y algunos más. El editor avisa cuando un tipo no tiene versión en texto.
+- Haz clic derecho en un nodo para cambiarle el color.
+| Atajo | Acción |
+|---|---|
+| `Ctrl/Cmd + K` | Buscar un icono |
+| `Ctrl/Cmd + /` | Comentar o descomentar líneas |
+| `Ctrl/Cmd + Z`, `Ctrl/Cmd + Shift + Z` | Deshacer, rehacer |
+| `Esc` | Salir de pantalla completa o cerrar un menú |
+
+## Ejecutarlo en local
+
+Necesitas Node.js 20.19+ o 22.12+ y pnpm.
 
 ```bash
-# Clonar el repositorio
 git clone https://github.com/mjanez/modern-mermaid.git
 cd modern-mermaid
-
-# Instalar dependencias (se recomienda usar pnpm)
 pnpm install
-
-# O usando npm
-npm install
-
-# O usando yarn
-yarn install
-```
-
-### Desarrollo
-
-```bash
-# Iniciar servidor de desarrollo
 pnpm dev
-
-# La aplicación estará disponible en http://localhost:5173
 ```
 
-### Compilación de Producción
+El editor se abre en http://localhost:5173. Para usarlo como extensión de Chrome, ejecuta `pnpm build:extension` y carga la carpeta `dist-extension` desde `chrome://extensions` con el modo de desarrollador activado.
 
-```bash
-# Compilar para producción
-pnpm build
+Antes de abrir un pull request, lee [CONTRIBUTING.md](CONTRIBUTING.md) y ejecuta `pnpm lint`, `pnpm test` y `pnpm build`. Los agentes de código tienen su propia guía en [AGENTS.md](AGENTS.md) y una [skill](skills/modern-mermaid/SKILL.md) para crear diagramas con el editor.
 
-# Vista previa de compilación de producción
-pnpm preview
-```
+## Licencia y créditos
 
----
-
-## 🛠️ Stack Tecnológico
-
-| Tecnología | Versión | Propósito |
-|------------|---------|-----------|
-| **React** | 19.2 | Framework de UI |
-| **TypeScript** | 5.9 | Seguridad de Tipos |
-| **Vite** | 7.2 | Herramienta de Compilación |
-| **Tailwind CSS** | 4.1 | Estilos |
-| **Mermaid.js** | 13.0 (beta) | Renderizado de Diagramas |
-| **Lucide React** | 0.554 | Iconos |
-| **html-to-image** | 1.11 | Exportación de Imágenes |
-
----
-
-<a name="documentation"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## 📖 Documentación
-
-### Uso Básico
-
-1. **Ingrese Código Mermaid**: Escriba su código de diagrama Mermaid en el panel del editor izquierdo
-2. **Ver Vista Previa en Vivo**: El diagrama se renderiza en tiempo real a la derecha
-3. **Personalizar**: Elija temas, fondos y fuentes desde la barra de herramientas
-4. **Anotar**: Use herramientas de anotación para resaltar partes importantes
-5. **Exportar**: Descargue o copie su diagrama en su formato preferido
-
-### Atajos de Teclado
-
-| Atajo | Acción |
-|-------|--------|
-| `Ctrl/Cmd + S` | Descargar diagrama |
-| `Ctrl/Cmd + C` | Copiar al portapapeles |
-| `Ctrl/Cmd + Z` | Deshacer |
-| `Ctrl/Cmd + Y` | Rehacer |
-| `Esc` | Salir de pantalla completa |
-
-### Diagramas de Ejemplo
-
-```mermaid
-graph TD
-    A[Inicio] --> B{¿Está funcionando?}
-    B -- Sí --> C[¡Genial!]
-    B -- No --> D[Depurar]
-    D --> A
-```
-
-Más ejemplos disponibles en el [directorio de ejemplos](src/examples/).
-
----
-
-<a name="contributing"></a>
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## 🤝 Contribuir
-
-¡Nos encantan las contribuciones! Así es como puedes ayudar:
-
-### Formas de Contribuir
-
-- 🐛 **Reportar Errores**: Abrir un issue describiendo el error
-- 💡 **Sugerir Características**: Comparte tus ideas para nuevas características
-- 📝 **Mejorar Documentación**: Ayúdanos a mejorar nuestra documentación
-- 🌍 **Traducciones**: Agregar soporte para más idiomas
-- 💻 **Contribuciones de Código**: Enviar pull requests
-
-### Proceso de Desarrollo
-
-1. Fork el repositorio
-2. Crear tu rama de características (`git checkout -b feature/CaracteristicaIncreible`)
-3. Commit tus cambios (`git commit -m 'Agregar alguna CaracteristicaIncreible'`)
-4. Push a la rama (`git push origin feature/CaracteristicaIncreible`)
-5. Abrir un Pull Request
-
-### Estilo de Código
-
-- Seguir el estilo de código existente
-- Ejecutar `pnpm lint` antes de hacer commit
-- Escribir mensajes de commit significativos
-- Agregar pruebas para nuevas características
-
----
-
-## 🌟 Historial de Estrellas
-
-[![Star History Chart](https://api.star-history.com/svg?repos=mjanez/modern-mermaid&type=Date)](https://star-history.com/#mjanez/modern-mermaid&Date)
-
----
-
-## 📄 Licencia
-
-Este proyecto está licenciado bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para más detalles.
-
----
-
-## 🙏 Agradecimientos
-
-- [Mermaid.js](https://mermaid.js.org/) - Biblioteca de diagramas increíble
-- [React](https://reactjs.org/) - Framework de UI
-- [Tailwind CSS](https://tailwindcss.com/) - Framework de estilos
-- [Vite](https://vitejs.dev/) - Herramienta de compilación
-- Todos nuestros [contribuidores](https://github.com/mjanez/modern-mermaid/graphs/contributors)
-
----
-
-## 📞 Contacto y Soporte
-
-- 🌐 **Sitio Web**: [modern-mermaid.live](https://modern-mermaid.live/)
-- 💬 **Discord**: [Únete a nuestra comunidad](https://discord.gg/tGxevHhz)
-- 🐛 **Issues**: [GitHub Issues](https://github.com/mjanez/modern-mermaid/issues)
-- 📧 **Email**: support@gotoailab.com
-
----
-
-<div align="center">
-
-**Hecho con ❤️ por el Equipo de Modern Mermaid**
-
-[⬆ Volver Arriba](#readme-top)
-
-</div>
-
+[MIT](LICENSE), igual que el proyecto original. Gracias a [gotoailab/modern_mermaid](https://github.com/gotoailab/modern_mermaid) y a quienes contribuyeron a él por la base de este editor, y al equipo de [Mermaid](https://mermaid.js.org/) por el motor de diagramas.
