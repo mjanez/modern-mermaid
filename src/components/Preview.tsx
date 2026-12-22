@@ -16,6 +16,7 @@ import { AnalyticsEvents } from '../hooks/useAnalytics';
 import { mermaidIconsReady } from '../utils/mermaidIcons';
 import { getArchitectureGroupStyles } from '../utils/architectureStyles';
 import { getThemePalette } from '../utils/themePalette';
+import { embedAnnotations } from '../utils/annotationExport';
 import type { NodeColorMap } from '../utils/storage';
 import { applyPinch, clampScale, type PinchStart } from '../utils/viewport';
 
@@ -748,6 +749,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
     const { transform, transition } = node.style;
     node.style.transform = 'translate(0px, 0px) scale(1)';
     node.style.transition = 'none';
+    let removeAnnotations = () => {};
     try {
       // 等待三帧确保样式已经完全应用
       for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
@@ -756,6 +758,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       let height = node.offsetHeight;
       const svgElement = node.querySelector('svg');
       if (svgElement) {
+        removeAnnotations = embedAnnotations(svgElement, svgOverlayRef.current);
         inlineTextColors(svgElement);
         const svgWidth = svgElement.getAttribute('width');
         const svgHeight = svgElement.getAttribute('height');
@@ -790,6 +793,7 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       });
       return { dataUrl, width, height };
     } finally {
+      removeAnnotations();
       node.style.transform = transform;
       node.style.transition = transition;
     }
@@ -813,7 +817,9 @@ const Preview = forwardRef<PreviewHandle, PreviewProps>(({ code, themeConfig, cu
       if (!contentRef.current || !svg) return;
       const svgEl = contentRef.current.querySelector('svg');
       if (!svgEl) return;
+      const removeAnnotations = embedAnnotations(svgEl, svgOverlayRef.current);
       const cloned = svgEl.cloneNode(true) as SVGSVGElement;
+      removeAnnotations();
       if (!cloned.getAttribute('xmlns')) {
         cloned.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
       }

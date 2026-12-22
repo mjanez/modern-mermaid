@@ -332,6 +332,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           strokeLinecap="round"
           onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
+          data-annotation
           style={{ cursor: 'move' }}
           className={isSelected ? 'filter drop-shadow-lg' : ''}
         />
@@ -346,6 +347,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           fill={annotation.color}
           onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
+          data-annotation
           style={{ cursor: 'move' }}
         />
         
@@ -432,6 +434,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
           onDoubleClick={(e) => handleDoubleClick(e, annotation)}
+          data-annotation
           style={{ cursor: 'move', userSelect: 'none' }}
           className={isSelected ? 'filter drop-shadow-lg' : ''}
         >
@@ -465,6 +468,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           rx="4"
           onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
+          data-annotation
           style={{ cursor: 'move' }}
           className={isSelected ? 'filter drop-shadow-lg' : ''}
         />
@@ -544,6 +548,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           opacity={annotation.opacity}
           onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
+          data-annotation
           style={{ cursor: 'move' }}
           className={isSelected ? 'filter drop-shadow-lg' : ''}
         />
@@ -596,6 +601,7 @@ const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           strokeLinecap="round"
           onPointerDown={(e) => handlePointerDown(e, annotation.id)}
           onClick={(e) => handleSelectAnnotation(e, annotation.id)}
+          data-annotation
           style={{ cursor: 'move' }}
           className={isSelected ? 'filter drop-shadow-lg' : ''}
         />
