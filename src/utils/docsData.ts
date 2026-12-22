@@ -156,4 +156,119 @@ export const DIAGRAM_TYPE_DOCS: DiagramTypeDoc[] = [
   bar [120, 180, 150, 210, 260]
   line [120, 180, 150, 210, 260]`,
   },
+  {
+    id: 'type-journey',
+    name: 'User Journey',
+    descKey: 'docsTypeJourneyDesc',
+    officialUrl: 'https://mermaid.js.org/syntax/userJourney.html',
+    snippet: `journey
+  title Onboarding Flow
+  section Sign Up
+    Visit landing page: 5: User
+    Verify email: 4: User, System
+  section First Diagram
+    Export PNG: 5: User`,
+  },
+  {
+    id: 'type-sankey',
+    name: 'Sankey (sankey-beta)',
+    descKey: 'docsTypeSankeyDesc',
+    officialUrl: 'https://mermaid.js.org/syntax/sankey.html',
+    snippet: `sankey-beta
+  Traffic,Landing,120
+  Landing,Editor,85
+  Landing,Docs,35
+  Editor,Export,60`,
+  },
+  {
+    id: 'type-kanban',
+    name: 'Kanban Board',
+    descKey: 'docsTypeKanbanDesc',
+    officialUrl: 'https://mermaid.js.org/syntax/kanban.html',
+    snippet: `kanban
+  Backlog
+    t1[Design tokens]
+  In Progress
+    t2[Mermaid v13 docs]
+  Done
+    t3[SVG export]`,
+  },
+  {
+    id: 'type-block',
+    name: 'Block Diagram (block-beta)',
+    descKey: 'docsTypeBlockDesc',
+    officialUrl: 'https://mermaid.js.org/syntax/block.html',
+    snippet: `block-beta
+  columns 3
+  Frontend["Web Editor"] space Backend["Render Engine"]
+  db[("Storage")]:3
+  Frontend --> Backend
+  Backend --> db`,
+  },
+  {
+    id: 'type-c4',
+    name: 'C4 Architecture (C4Context)',
+    descKey: 'docsTypeC4Desc',
+    officialUrl: 'https://mermaid.js.org/syntax/c4.html',
+    snippet: `C4Context
+  title System Context
+  Person(user, "Developer", "Authors diagrams")
+  System(app, "Modern Mermaid", "Live diagram studio")
+  System_Ext(cdn, "Iconify CDN", "SVG icon packs")
+  Rel(user, app, "Edits & exports")
+  Rel(app, cdn, "Loads icons")`,
+  },
+  {
+    id: 'type-radar',
+    name: 'Radar Chart (radar-beta)',
+    descKey: 'docsTypeRadarDesc',
+    officialUrl: 'https://mermaid.js.org/syntax/radar.html',
+    snippet: `radar-beta
+  title Platform Capabilities
+  axis a["Speed"], b["Themes"], c["Icons"], d["Export"]
+  curve v1["v1.0"]{3, 3, 2, 4}
+  curve v2["v2.0"]{5, 5, 5, 5}
+  max 5`,
+  },
+  {
+    id: 'type-agentflow',
+    name: 'Agent Flow (agentflow)',
+    descKey: 'docsTypeAgentflowDesc',
+    officialUrl: 'https://mermaid.js.org/',
+    snippet: `agentflow LR
+  connector prompt[User Prompt]
+  flow agent[Research Agent]
+    plan[Plan] --> search[Search] --> draft[Draft]
+  end
+  connector reply[Final Reply]
+  prompt --> plan
+  draft --> reply`,
+  },
+  {
+    id: 'type-wardley',
+    name: 'Wardley Map (wardley-beta)',
+    descKey: 'docsTypeWardleyDesc',
+    officialUrl: 'https://mermaid.js.org/',
+    snippet: `wardley-beta
+  title Diagram Studio
+  anchor Developer [0.95, 0.60]
+  component Live Editor [0.75, 0.45]
+  component Mermaid Engine [0.45, 0.70]
+  Developer -> Live Editor
+  Live Editor -> Mermaid Engine`,
+  },
+  {
+    id: 'type-ishikawa',
+    name: 'Ishikawa / Root Cause (ishikawa-beta)',
+    descKey: 'docsTypeIshikawaDesc',
+    officialUrl: 'https://mermaid.js.org/',
+    snippet: `ishikawa-beta
+  Render Latency
+    Frontend
+      Large DOM
+      Theme Recalc
+    Engine
+      Layout Pass
+      Font Metrics`,
+  },
 ];

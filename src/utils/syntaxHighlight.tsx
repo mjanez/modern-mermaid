@@ -19,19 +19,22 @@ const MERMAID_PATTERNS: HighlightPattern[] = [
     regex: /(\[([^[\]]*)\]|\(([^()]*)\)|\{([^{}]*)\}|"([^"]*)"|'([^']*)')/g,
     className: 'text-amber-800 dark:text-[#e0af68]',
   },
-  // Diagram type keywords
+  // Diagram type keywords (longer -beta / -v2 variants placed before prefixes)
   {
-    regex: /\b(architecture-beta|graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|gitGraph|mindmap|timeline|quadrantChart|xyChart)\b/gi,
+    regex:
+      /\b(architecture-beta|xychart-beta|xyChart|sankey-beta|block-beta|radar-beta|wardley-beta|ishikawa-beta|packet-beta|treemap-beta|agentflow-beta|agentflow|kanban|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|stateDiagram-v2|stateDiagram|sequenceDiagram|classDiagram|erDiagram|quadrantChart|flowchart|gitGraph|timeline|mindmap|journey|gantt|graph|pie)\b/gi,
     className: 'text-indigo-700 dark:text-[#7aa2f7] font-semibold',
   },
-  // Direction & architecture keywords
+  // Direction, architecture, layout & graph keywords
   {
-    regex: /\b(TD|TB|BT|RL|LR|group|service|junction|align|row|column|in)\b/g,
+    regex:
+      /\b(TD|TB|BT|RL|LR|group|service|junction|align|row|columns|column|space|in|anchor|component|evolve|pipeline|x-axis|y-axis|axis|curve|max|min|quadrant-1|quadrant-2|quadrant-3|quadrant-4|Person|System_Ext|SystemDb|System|Container|Rel)\b/g,
     className: 'text-teal-700 dark:text-[#73daca] font-medium',
   },
-  // Style & block keywords
+  // Style, block & control keywords
   {
-    regex: /\b(style|class|classDef|click|subgraph|end|participant|activate|deactivate|Note|loop|alt|opt|par)\b/gi,
+    regex:
+      /\b(style|classDef|class|click|subgraph|flow|connector|global|end|participant|actor|deactivate|activate|Note|loop|alt|opt|par|section|title|dateFormat|branch|checkout|merge|commit|root)\b/gi,
     className: 'text-purple-700 dark:text-[#bb9af7] font-medium',
   },
   // Connectors, arrows & port side qualifiers
